@@ -1,0 +1,23 @@
+---
+import Icon from './Icon.astro';
+import { type Lang, t, href } from '../lib/i18n';
+interface Props { lang: Lang; to: string; num: string; title: string }
+const { lang, to, num, title } = Astro.props;
+const L = t(lang);
+---
+<div class="wrap">
+  <a class="next rv" href={href(lang, to)}>
+    <span class="next-k">{L('Next', 'Tiếp theo')} <span class="num">· {num}</span></span>
+    <span class="next-t">{title}</span>
+    <Icon name="right" class="next-i" />
+  </a>
+</div>
+
+<style>
+  .next{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px 24px;margin-top:clamp(72px,10vw,140px);padding-block:36px;border-top:1px solid var(--line);text-decoration:none}
+  .next-k{grid-column:1/-1;font-size:14px;color:var(--muted)}
+  .next-t{font:500 clamp(40px,7vw,104px)/1.2 var(--f-display);letter-spacing:-.045em;color:var(--dim);transition:color .5s var(--ease),transform .6s var(--ease)}
+  .next:hover .next-t{color:var(--fg);transform:translateX(12px)}
+  .next :global(.next-i){width:clamp(32px,4vw,56px);height:clamp(32px,4vw,56px);stroke-width:1.2;color:var(--dim);transition:color .5s,transform .6s var(--ease);margin-bottom:.4em}
+  .next:hover :global(.next-i){color:var(--fg);transform:translateX(8px)}
+</style>

@@ -1,0 +1,116 @@
+---
+import { Image } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import Icon from '../../components/Icon.astro';
+import NextChapter from '../../components/NextChapter.astro';
+import { projects, isExternal } from '../../data/projects';
+import { localePaths, langOf, t, href } from '../../lib/i18n';
+
+export const getStaticPaths = localePaths;
+const lang = langOf(Astro.params.locale);
+const L = t(lang);
+---
+<Layout lang={lang} title="Home" description={L('Full-stack developer at FPT IS. I build the backend of a ~30-microservice platform that reads, verifies and matches enterprise invoices.', 'Full-stack developer tại FPT IS. Tôi làm backend cho nền tảng khoảng 30 microservice đọc, xác thực và đối soát hoá đơn doanh nghiệp.')}>
+  <section class="wrap hero rule">
+    <p class="kicker"><span>FPT IS</span><i></i><span>{L('Hanoi', 'Hà Nội')}</span></p>
+    {lang === 'en'
+      ? <h1><span class="ln"><span>I build the systems</span></span><span class="ln"><span>invoices travel</span></span><span class="ln"><span><em>through.</em></span></span></h1>
+      : <h1><span class="ln"><span>Tôi xây những hệ thống</span></span><span class="ln"><span>mà hoá đơn đi qua</span></span><span class="ln"><span><em>mỗi ngày.</em></span></span></h1>}
+    <div class="hero-foot">
+      <p>{L('Python backend for a platform of about 30 microservices that reads, verifies and matches enterprise invoices. After hours, I ship my own products end to end.', 'Backend Python cho nền tảng khoảng 30 microservice giúp đọc, xác thực và đối soát hoá đơn doanh nghiệp. Ngoài giờ, tôi tự làm sản phẩm từ đầu đến cuối.')}</p>
+      <dl class="stats">
+        <div><dt>{L('microservices', 'microservice')}</dt><dd class="num">~30</dd></div>
+        <div><dt>{L('encrypted endpoints', 'endpoint mã hoá')}</dt><dd class="num">~120</dd></div>
+        <div><dt>{L('at FPT IS', 'tại FPT IS')}</dt><dd class="num">2 {L('yrs', 'năm')}</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="wrap index" aria-labelledby="idx-h">
+    <div class="idx-head rv"><h2 id="idx-h">{L('Selected work', 'Dự án')}</h2><span class="muted">{projects.length} {L('projects', 'dự án')}</span></div>
+    <ul class="list rv-s" data-list>
+      {projects.map((p, i) => (
+        <li>
+          <a class="item" href={isExternal(p) ? p.href : href(lang, p.href)} target={isExternal(p) ? '_blank' : undefined} rel={isExternal(p) ? 'noopener' : undefined} data-pv={i}>
+            <span class="n num">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{L(p.name)}</h3>
+            <span class="d">{L(p.pitch)}</span>
+            <span class="y">{p.when ? L(p.when) : L(p.kind)}</span>
+            <Icon name={isExternal(p) ? 'out' : 'right'} />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <div class="preview" data-preview aria-hidden="true">
+    {projects.map(p => p.image
+      ? <Image src={p.image} alt="" widths={[640]} sizes="420px" loading="lazy" />
+      : <div class="pv-fda"><div><span>Mailbox</span><span>{L('Recognise', 'Nhận dạng')}</span><span class="hot">{L('Verify', 'Xác thực')}</span></div><div><span>{L('Match', 'Đối soát')}</span><span>SAP</span><span>{L('Bank', 'Ngân hàng')}</span></div></div>)}
+  </div>
+
+  <NextChapter lang={lang} to="/work/" num="01" title={L('Work', 'Dự án')} />
+</Layout>
+
+<script>
+  // Cursor-following preview for the project index (fine pointers only).
+  document.addEventListener('astro:page-load', () => {
+    const pv = document.querySelector<HTMLElement>('[data-preview]');
+    const list = document.querySelector<HTMLElement>('[data-list]');
+    if (!pv || !list || !matchMedia('(pointer: fine)').matches) return;
+    const layers = [...pv.children];
+    let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+    const loop = () => {
+      x += (tx - x) * 0.14; y += (ty - y) * 0.14;
+      pv.style.translate = `${x}px ${y}px`;
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.5 ? requestAnimationFrame(loop) : 0;
+    };
+    list.querySelectorAll<HTMLElement>('[data-pv]').forEach(it => {
+      it.addEventListener('pointerenter', e => {
+        layers.forEach((l, i) => l.classList.toggle('show', i === Number(it.dataset.pv)));
+        if (!pv.classList.contains('on')) { x = tx = e.clientX + 60; y = ty = e.clientY; pv.style.translate = `${x}px ${y}px`; }
+        pv.classList.add('on');
+      });
+      it.addEventListener('pointermove', e => { tx = e.clientX + 60; ty = e.clientY; if (!raf) raf = requestAnimationFrame(loop); });
+    });
+    list.addEventListener('pointerleave', () => pv.classList.remove('on'));
+  });
+</script>
+
+<style>
+  .hero{padding-block:clamp(56px,10vw,140px) 72px}
+  h1{font-weight:600;font-size:clamp(44px,8.2vw,124px);letter-spacing:-.045em;margin-top:28px;max-width:11.5em}
+  h1 em{font-style:normal;color:var(--dim)}
+  .hero-foot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:48px;margin-top:64px;align-items:end;animation:fadeUp 1s var(--ease) .35s backwards}
+  .hero-foot p{font-size:18px;color:var(--fg-2);max-width:34em}
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;border-left:1px solid var(--line)}
+  .stats div{padding-left:24px;display:flex;flex-direction:column-reverse;gap:6px}
+  .stats dd{margin:0;font:500 clamp(36px,4vw,56px)/1.1 var(--f-display);letter-spacing:-.04em}
+  .stats dt{font-size:14px;color:var(--muted)}
+  .idx-head{display:flex;justify-content:space-between;align-items:baseline;padding-block:72px 20px;font-size:14px}
+  .idx-head h2{font-size:clamp(28px,3vw,40px)}
+  .list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+  .item{display:grid;grid-template-columns:64px minmax(0,1.2fr) minmax(0,1fr) 120px 28px;gap:24px;align-items:center;padding-block:30px;border-bottom:1px solid var(--line);text-decoration:none;transition:opacity .35s var(--ease),padding .5s var(--ease)}
+  @media (hover:hover){ .list:hover .item{opacity:.35} .list .item:hover{opacity:1;padding-inline:14px} }
+  .n{font-size:14px;color:var(--dim)}
+  .item h3{font-size:clamp(28px,3.4vw,48px);letter-spacing:-.035em}
+  .d{font-size:15.5px;color:var(--fg-2);line-height:1.55}
+  .y{font-size:14px;color:var(--muted);text-align:right}
+  .item :global(.ico){width:24px;height:24px;transition:transform .4s var(--ease)}
+  .item:hover :global(.ico){transform:translateX(4px)}
+  .preview{position:fixed;left:0;top:0;z-index:30;width:min(420px,34vw);aspect-ratio:16/10;margin:calc(min(420px,34vw) * -.3125) 0 0;border-radius:14px;overflow:hidden;pointer-events:none;opacity:0;scale:.85;transition:opacity .3s,scale .45s var(--ease);background:var(--surface)}
+  .preview.on{opacity:1;scale:1}
+  .preview > :global(*){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top left;opacity:0;transition:opacity .25s}
+  .preview > :global(.show){opacity:1}
+  .pv-fda{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:28px;background:var(--surface)}
+  .pv-fda div{display:flex;gap:6px;flex-wrap:wrap}
+  .pv-fda span{font-size:12.5px;line-height:1;padding:9px 11px;border-radius:8px;background:var(--surface-2);color:var(--fg-2)}
+  .pv-fda span.hot{background:var(--fg);color:var(--bg)}
+  @media (max-width:860px){
+    .hero-foot{grid-template-columns:minmax(0,1fr)}
+    .item{grid-template-columns:36px minmax(0,1fr) 24px;gap:12px;padding-block:22px}
+    .item .d,.item .y{display:none}
+    .preview{display:none}
+  }
+  @media (max-width:520px){ .stats{grid-template-columns:minmax(0,1fr);border-left:0;gap:18px} .stats div{padding-left:0} }
+</style>
