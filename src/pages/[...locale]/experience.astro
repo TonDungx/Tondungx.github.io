@@ -1,0 +1,70 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import NextChapter from '../../components/NextChapter.astro';
+import { localePaths, langOf, t } from '../../lib/i18n';
+
+export const getStaticPaths = localePaths;
+const lang = langOf(Astro.params.locale);
+const L = t(lang);
+
+const log = [
+  [L('Core flow', 'Luồng chính'), L('Invoice intake, XML/PDF recognition, tax checks and three-way matching.', 'Nhận hoá đơn, nhận dạng XML/PDF, tra thuế và đối soát ba chiều.')],
+  [L('Banking API', 'API ngân hàng'), L('~120 endpoints for partner banks, every payload encrypted (PGP/JWE).', '~120 endpoint cho ngân hàng đối tác, mã hoá toàn bộ (PGP/JWE).')],
+  [L('Sign-in', 'Đăng nhập'), L('Single sign-on with SAML 2.0 and Keycloak.', 'Đăng nhập một lần với SAML 2.0 và Keycloak.')],
+  [L('Operations', 'Vận hành'), L('MongoDB tuning, circuit breakers, CI/CD on OpenShift, Grafana monitoring.', 'Tối ưu MongoDB, circuit breaker, CI/CD trên OpenShift, giám sát Grafana.')],
+];
+const also = [
+  ['2025 – 2026', 'Freelance', L('Web apps for beauty businesses: Đồ Nail Nabi, Amari Academy.', 'Web cho doanh nghiệp làm đẹp: Đồ Nail Nabi, Amari Academy.')],
+  ['2021 – 2025', L('VNU International School', 'Trường Quốc tế, ĐHQG Hà Nội'), L('Informatics and Computer Engineering, GPA 3.33/4', 'Tin học và Kỹ thuật máy tính, GPA 3.33/4')],
+  ['2024', L('Third Prize, iCode 2024', 'Giải Ba, iCode 2024'), L('C/C++ programming contest', 'Cuộc thi lập trình C/C++')],
+];
+---
+<Layout lang={lang} title={L('Experience', 'Kinh nghiệm')} description={L('Two years at FPT IS on an invoice-processing platform, from contract developer to full-time.', 'Hai năm tại FPT IS trên nền tảng xử lý hoá đơn, từ hợp đồng đến nhân viên chính thức.')}>
+  <header class="wrap page-head rule">
+    <p class="kicker"><span class="num">02</span><i></i><span>{L('Experience', 'Kinh nghiệm')}</span></p>
+    <h1><span class="ln"><span>{L('Two years on one production platform.', 'Hai năm trên một nền tảng chạy thật.')}</span></span></h1>
+  </header>
+
+  <section class="wrap exp">
+    <div class="co rv">
+      <h2>FPT IS</h2>
+      <p class="muted">FPT Information System, {L('Hanoi', 'Hà Nội')}</p>
+      <ol class="ladder">
+        <li class="now"><b>{L('Full-Stack Developer, full-time', 'Full-Stack Developer, chính thức')}</b><span class="num">03/2026 – {L('now', 'nay')}</span></li>
+        <li><b>{L('Developer, contract', 'Developer, hợp đồng')}</b><span class="num">05/2024 – 02/2026</span></li>
+      </ol>
+    </div>
+    <ul class="log rv-s">
+      {log.map(([k, v]) => <li><span>{k}</span><p>{v}</p></li>)}
+    </ul>
+  </section>
+
+  <section class="wrap also rv-s">
+    {also.map(([when, title, desc]) => <div><span class="num">{when}</span><h3>{title}</h3><p>{desc}</p></div>)}
+  </section>
+
+  <NextChapter lang={lang} to="/skills/" num="03" title={L('Skills', 'Kỹ năng')} />
+</Layout>
+
+<style>
+  .exp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(40px,7vw,120px);padding-top:72px}
+  .co{position:sticky;top:96px;align-self:start;display:flex;flex-direction:column;gap:10px}
+  .co h2{font-size:clamp(56px,7vw,104px);font-weight:600;letter-spacing:-.05em;line-height:1.05}
+  .ladder{list-style:none;margin:24px 0 0;padding:0;border-left:1px solid var(--line-2)}
+  .ladder li{position:relative;padding:0 0 22px 22px;display:flex;flex-direction:column;gap:2px}
+  .ladder li::before{content:"";position:absolute;left:-5px;top:9px;width:9px;height:9px;border-radius:50%;background:var(--line-2)}
+  .ladder li.now::before{background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 20%,transparent)}
+  .ladder b{font-weight:500}
+  .ladder span{font-size:14px;color:var(--muted)}
+  .log{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+  .log li{display:grid;grid-template-columns:160px minmax(0,1fr);gap:24px;padding-block:28px;border-bottom:1px solid var(--line)}
+  .log span{font-size:14.5px;color:var(--muted)}
+  .log p{font:500 clamp(19px,1.8vw,24px)/1.45 var(--f-display);letter-spacing:-.015em}
+  .also{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:96px}
+  .also div{padding:24px;border-radius:18px;background:var(--surface);display:flex;flex-direction:column;gap:8px}
+  .also span{font-size:14px;color:var(--muted)}
+  .also h3{font-size:21px}
+  .also p{font-size:15px;color:var(--fg-2)}
+  @media (max-width:900px){ .exp{grid-template-columns:minmax(0,1fr)} .co{position:static} .also{grid-template-columns:minmax(0,1fr)} }
+  @media (max-width:560px){ .log li{grid-template-columns:minmax(0,1fr);gap:6px} }
+</style>

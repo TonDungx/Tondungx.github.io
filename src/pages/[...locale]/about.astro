@@ -1,0 +1,40 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import NextChapter from '../../components/NextChapter.astro';
+import { localePaths, langOf, t } from '../../lib/i18n';
+
+export const getStaticPaths = localePaths;
+const lang = langOf(Astro.params.locale);
+const L = t(lang);
+const facts = [
+  [L('Based in', 'Nơi ở'), L('Hanoi, Vietnam', 'Hà Nội, Việt Nam')],
+  [L('Education', 'Học vấn'), L('VNU International School, 2021–2025', 'Trường Quốc tế ĐHQGHN, 2021–2025')],
+  [L('Award', 'Giải thưởng'), L('Third Prize, iCode 2024', 'Giải Ba, iCode 2024')],
+  [L('Languages', 'Ngôn ngữ'), L('Vietnamese, English B2 (Aptis)', 'Tiếng Việt, tiếng Anh B2 (Aptis)')],
+];
+---
+<Layout lang={lang} title={L('About', 'Giới thiệu')} description={L('Who I am and how I work.', 'Tôi là ai và tôi làm việc thế nào.')}>
+  <header class="wrap page-head rule">
+    <p class="kicker"><span class="num">04</span><i></i><span>{L('About', 'Giới thiệu')}</span></p>
+    <h1><span class="ln"><span>{L('I like systems that are quiet in production.', 'Tôi thích những hệ thống êm ả khi chạy thật.')}</span></span></h1>
+  </header>
+
+  <section class="wrap about">
+    <p class="story rv">{L('From C/C++ contests at university to the plumbing of finance, where invoices must reconcile to the last đồng. I read the logs before guessing, plan for things going wrong, and leave a system easier to run than I found it.', 'Từ các cuộc thi C/C++ thời đại học đến phần “đường ống” của tài chính, nơi hoá đơn phải khớp đến từng đồng. Tôi đọc log trước khi phỏng đoán, tính trước lúc hệ thống trục trặc, và để lại hệ thống dễ vận hành hơn lúc tôi nhận.')}</p>
+    <dl class="facts rv-s">
+      {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+    </dl>
+  </section>
+
+  <NextChapter lang={lang} to="/contact/" num="05" title={L('Contact', 'Liên hệ')} />
+</Layout>
+
+<style>
+  .about{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(40px,8vw,140px);padding-top:72px;align-items:start}
+  .story{font:500 clamp(22px,2.2vw,30px)/1.5 var(--f-display);letter-spacing:-.02em;color:var(--fg-2)}
+  .facts{margin:0;border-top:1px solid var(--line)}
+  .facts div{display:flex;flex-direction:column;gap:2px;padding-block:18px;border-bottom:1px solid var(--line)}
+  .facts dt{font-size:14px;color:var(--muted)}
+  .facts dd{margin:0}
+  @media (max-width:860px){ .about{grid-template-columns:minmax(0,1fr)} }
+</style>
