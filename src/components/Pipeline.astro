@@ -13,7 +13,7 @@ const steps = [
   ['SAP', L('Posted', 'Hạch toán')],
 ];
 ---
-<div class:list={['pipe', { compact }]} role="img" aria-label={L('Invoice journey: email, recognise, verify with the tax authority, match, post to SAP', 'Hành trình hoá đơn: email, nhận dạng, tra cơ quan thuế, đối soát, hạch toán SAP')}>
+<div class:list={['pipe', { compact }]} data-anim role="img" aria-label={L('Invoice journey: email, recognise, verify with the tax authority, match, post to SAP', 'Hành trình hoá đơn: email, nhận dạng, tra cơ quan thuế, đối soát, hạch toán SAP')}>
   <div class="pipe-head" aria-hidden="true">
     <span class="live"><i></i>{L('Running', 'Đang chạy')}</span>
     <span class="muted">~30 microservices</span>
@@ -40,12 +40,12 @@ const steps = [
   .track::before{content:"";position:absolute;left:8%;right:8%;top:22px;height:2px;background:repeating-linear-gradient(90deg,var(--band-line) 0 6px,transparent 6px 12px)}
   .track li{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
   .track b{position:relative;z-index:1;display:grid;place-items:center;min-width:44px;height:44px;padding-inline:12px;border-radius:14px;background:var(--band-2);box-shadow:inset 0 0 0 1px var(--band-line);font:600 14px/1 var(--f-display);animation:lit var(--dur) infinite;animation-delay:calc(var(--n) * var(--dur) / 5)}
-  .track span{font-size:12.5px;line-height:1.4;color:var(--band-muted)}
+  .track span{font-size:13px;line-height:1.4;color:var(--band-muted)}
   @keyframes lit{0%,4%{background:var(--band-fg);color:var(--band);transform:translateY(-3px)}18%,100%{background:var(--band-2);color:var(--band-fg);transform:none}}
   .token{position:absolute;top:17px;left:8%;width:12px;height:12px;border-radius:50%;background:#4ADE80;box-shadow:0 0 16px #4ADE80;animation:run var(--dur) linear infinite}
   @keyframes run{from{left:8%}to{left:92%}}
   .pipe-foot{display:flex;flex-wrap:wrap;gap:6px}
-  .pipe-foot span{font-size:12.5px;padding:6px 10px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--band-line);color:var(--band-muted)}
+  .pipe-foot span{font-size:13px;padding:6px 10px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--band-line);color:var(--band-muted)}
   .compact .track span{display:none}
-  @media (max-width:560px){ .track span{display:none} .track b{min-width:0;padding-inline:8px;font-size:12.5px} }
+  @media (max-width:560px){ .track span{display:none} .track b{min-width:0;padding-inline:8px;font-size:13px} }
 </style>

@@ -1,0 +1,25 @@
+---
+// GitHub Pages serves this file for any unknown path, for both languages.
+import Layout from '../layouts/Layout.astro';
+---
+<Layout lang="vi" title="Không tìm thấy trang" description="Trang này không tồn tại hoặc đã được chuyển.">
+  <section class="wrap page-head nf">
+    <p class="eyebrow">404</p>
+    <h1>Trang này không có ở đây.</h1>
+    <p class="lead">Có thể link đã cũ, hoặc địa chỉ bị gõ sai. Các trang dưới đây vẫn hoạt động.</p>
+    <p class="lead en" lang="en">This page doesn't exist. It may have moved, or the address has a typo.</p>
+    <div class="cta">
+      <a class="btn" href="/vi/">Về trang chủ</a>
+      <a class="btn ghost" href="/vi/work/">Xem dự án</a>
+      <a class="btn ghost" href="/" lang="en">English home</a>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .nf{min-height:60vh;padding-bottom:96px}
+  .nf h1{font-size:clamp(36px,5vw,64px);margin-top:16px}
+  .lead{margin-top:20px;max-width:36em;font-size:18px;color:var(--ink-2)}
+  .en{margin-top:8px;font-size:16px;color:var(--muted)}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
+</style>
