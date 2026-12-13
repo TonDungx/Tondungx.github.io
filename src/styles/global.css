@@ -3,9 +3,9 @@
    Vietnamese-safe: no uppercase labels, headings line-height >= 1.2, no mono face for text. */
 :root{
   --bg:#F3F1EC; --paper:#FAF9F6; --card:#FFFFFF;
-  --ink:#151517; --ink-2:#3E3E43; --muted:#66666C; --dim:#8E8D92;
+  --ink:#151517; --ink-2:#3E3E43; --muted:#66666C; --dim:#6E6D73;
   --line:#E3DFD7; --line-2:#D2CDC3;
-  --accent:#2F55D4; --ok:#1E8A5A; --warn:#C2410C;
+  --accent:#2F55D4; --ok:#17734B; --warn:#C2410C;
   --band:#141416; --band-2:#1D1D20; --band-line:#2C2C31; --band-fg:#EDEBE6; --band-muted:#A3A2A8;
   --f-display:"Inter Tight","Inter",system-ui,"Segoe UI",Roboto,Arial,sans-serif;
   --f-text:"Inter",system-ui,"Segoe UI",Roboto,Arial,sans-serif;
@@ -76,7 +76,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .btn .ico{width:18px;height:18px;transition:transform .4s var(--spring)}
 .btn:hover .ico{transform:translateX(3px)}
 .btn:hover .ico.up{transform:translate(2px,-2px)}
-.ulink{display:inline-flex;align-items:center;gap:6px;font-weight:600;text-decoration:none}
+.ulink{display:inline-flex;align-items:center;min-height:44px;gap:6px;font-weight:600;text-decoration:none}
 .ulink span{background:linear-gradient(currentColor,currentColor) 0 100%/100% 1.5px no-repeat;padding-bottom:1px;transition:background-size .45s var(--ease)}
 .ulink:hover span{background-size:0 1.5px;background-position:100% 100%}
 .ulink .ico{width:16px;height:16px;transition:transform .4s var(--spring)}
@@ -86,12 +86,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .frame{border-radius:16px;background:var(--card);box-shadow:var(--sh-2);overflow:hidden;isolation:isolate}
 .frame-bar{display:flex;align-items:center;gap:6px;height:34px;padding-inline:14px;border-bottom:1px solid var(--line);background:var(--paper)}
 .frame-bar i{width:10px;height:10px;border-radius:50%;background:var(--line-2)}
-.frame-bar span{margin-inline:auto;font-size:12px;color:var(--muted);padding:2px 14px;border-radius:6px;background:var(--bg);max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frame-bar span{margin-inline:auto;font-size:13px;color:var(--muted);padding:2px 14px;border-radius:6px;background:var(--bg);max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .frame-view{position:relative;aspect-ratio:16/10;overflow:hidden;container-type:size;background:var(--bg)}
 .frame-view img{position:absolute;inset:0 0 auto;width:100%;height:auto}
 .pan img{transition:transform 7s cubic-bezier(.45,0,.55,1)}
 .pan:hover img,.pan:focus-within img{transform:translateY(calc(-100% + 100cqh))}
-.frame-hint{position:absolute;right:12px;bottom:12px;z-index:1;font-size:12.5px;font-weight:500;padding:6px 12px;border-radius:999px;background:rgba(21,21,23,.78);color:#fff;backdrop-filter:blur(6px);transition:opacity .3s}
+.frame-hint{position:absolute;right:12px;bottom:12px;z-index:1;font-size:13px;font-weight:500;padding:6px 12px;border-radius:999px;background:rgba(21,21,23,.78);color:#fff;backdrop-filter:blur(6px);transition:opacity .3s}
 .pan:hover .frame-hint{opacity:0}
 
 /* phone frame */
@@ -99,6 +99,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .phone img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:calc(clamp(22px,3vw,38px) - 6px)}
 
 @media (hover:none){ .frame-hint{display:none} }
+/* motion off: user toggle (html.still) or element off-screen ([data-anim].off) */
+html.still *,html.still *::before,html.still *::after,.off,.off *{animation-play-state:paused!important}
+
 @media (prefers-reduced-motion: reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}
