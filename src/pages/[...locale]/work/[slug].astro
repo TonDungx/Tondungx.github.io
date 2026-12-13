@@ -75,7 +75,8 @@ const gallery = [p.phone, ...(p.extra ?? [])].filter(Boolean) as NonNullable<Pro
       <h2 class="rv">{L('Screens', 'Màn hình')}</h2>
       <div class:list={['gal rv-s', { app: p.app }]}>
         {gallery.map((im, k) => (
-          <figure class:list={['g', { tall: im.height / im.width > 1.4, long: im.height / im.width > 3 }]} data-tilt="4">
+          <figure class:list={['g', { tall: im.height / im.width > 1.4, long: im.height / im.width > 3 }]} data-tilt="4"
+            {...(im.height / im.width > 3 ? { tabindex: 0, role: 'region', 'aria-label': `${L(p.name)} · ${L('full page, scroll to see more', 'ảnh toàn trang, cuộn để xem thêm')}` } : {})}>
             <Image src={im} alt={`${L(p.name)} · ${L('screen', 'màn hình')} ${k + 1}`} widths={[480, 900]} sizes="(max-width: 760px) 90vw, 40vw" loading="lazy" />
           </figure>
         ))}
@@ -133,6 +134,7 @@ const gallery = [p.phone, ...(p.extra ?? [])].filter(Boolean) as NonNullable<Pro
   .gal.app{grid-template-columns:repeat(3,minmax(0,1fr))}
   .g{border-radius:20px;overflow:hidden;background:var(--card);box-shadow:var(--sh-1);transition:transform .4s var(--ease)}
   .g.long{max-height:720px;overflow-y:auto;overscroll-behavior:contain}
+  .g.long:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
   .g img{width:100%}
   .next{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:24px;margin-top:clamp(88px,10vw,140px);padding:clamp(28px,4vw,48px);border-radius:30px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);text-decoration:none;transition:box-shadow .4s,transform .5s var(--spring)}
   .next:hover{box-shadow:var(--sh-2),inset 0 0 0 1px var(--line);transform:translateY(-4px)}
