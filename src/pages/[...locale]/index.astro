@@ -213,9 +213,11 @@ const tools = ['Python', 'FastAPI', 'Flask', 'MongoDB', 'PostgreSQL', 'React', '
       </div>
     </div>
     <div class="wrap tools-foot">
-      <button type="button" class="motion-btn" data-motion aria-pressed="false">{L('Pause animations', 'Tạm dừng chuyển động')}</button>
       <p class="muted">{L('Full list, grouped by what it is for, on the About page.', 'Danh sách đầy đủ, chia theo mục đích, ở trang Giới thiệu.')}</p>
-      <a class="ulink" href={href(lang, '/about/')}><span>{L('About me', 'Về tôi')}</span><Icon name="right" /></a>
+      <div class="tools-act">
+        <button type="button" class="motion-btn" data-motion aria-pressed="false">{L('Pause animations', 'Tạm dừng chuyển động')}</button>
+        <a class="ulink" href={href(lang, '/about/')}><span>{L('About me', 'Về tôi')}</span><Icon name="right" /></a>
+      </div>
     </div>
   </section>
 </Layout>
@@ -317,7 +319,8 @@ const tools = ['Python', 'FastAPI', 'Flask', 'MongoDB', 'PostgreSQL', 'React', '
   .toast{display:flex;align-items:center;gap:8px;padding:10px 14px 10px 10px;border-radius:999px;background:var(--card);box-shadow:var(--sh-1);font-size:13.5px;font-weight:500;white-space:nowrap;z-index:3}
   .toast .ico{width:26px;height:26px;padding:5px;border-radius:50%;background:var(--ok);color:#fff;stroke-width:2.4}
   .t1{left:38%;top:-2%}
-  .t2{left:2%;top:58%}
+  .t2{left:0;bottom:-5%}
+  @media (max-width:1100px){ .badge dl{display:none} }
   .t2 .ico{background:var(--accent)}
 
   /* stats */
@@ -346,7 +349,7 @@ const tools = ['Python', 'FastAPI', 'Flask', 'MongoDB', 'PostgreSQL', 'React', '
   .card-txt{display:flex;flex-direction:column;gap:16px;padding:clamp(8px,1.4vw,20px) clamp(4px,1vw,16px) clamp(8px,1.4vw,20px) 0}
   .meta{font-size:14px;color:var(--muted)}
   .card h3{font-size:clamp(30px,3.2vw,46px)}
-  .card h3 a{display:inline-block;padding-block:4px;text-decoration:none}
+  .card h3 a{display:inline-block;min-height:44px;padding-block:4px;text-decoration:none}
   .card h3 a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
   .pitch{font-size:17px;color:var(--ink-2)}
   .par{display:flex;flex-direction:column;border-top:1px solid var(--line)}
@@ -445,6 +448,7 @@ const tools = ['Python', 'FastAPI', 'Flask', 'MongoDB', 'PostgreSQL', 'React', '
   @keyframes mq{to{transform:translateX(-50%)}}
   .motion-btn{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font:500 14.5px/1 var(--f-text);color:var(--ink-2);cursor:pointer}
   .motion-btn:hover{color:var(--ink)}
+  .tools-act{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
   .tools-foot{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-top:24px;font-size:15px}
 
   @media (max-width:1060px){
@@ -474,6 +478,6 @@ const tools = ['Python', 'FastAPI', 'Flask', 'MongoDB', 'PostgreSQL', 'React', '
     .badge{width:54%;padding:16px;right:0;bottom:2%}
     .avatar{width:44px;height:44px;margin-bottom:8px}
     .badge b{font-size:16px}
-    .t2{top:auto;bottom:-2%;left:24%}
+    .t2{display:none}
   }
 </style>
