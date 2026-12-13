@@ -1,0 +1,151 @@
+---
+import { Image } from 'astro:assets';
+import Layout from '../../../layouts/Layout.astro';
+import Icon from '../../../components/Icon.astro';
+import Visual from '../../../components/Visual.astro';
+import { projects, host, type Project } from '../../../data/projects';
+import { langOf, t, href } from '../../../lib/i18n';
+
+export const getStaticPaths = () =>
+  [undefined, 'vi'].flatMap(locale => projects.map(p => ({ params: { locale, slug: p.slug }, props: { p } })));
+
+const { p } = Astro.props as { p: Project };
+const lang = langOf(Astro.params.locale);
+const L = t(lang);
+const i = projects.indexOf(p);
+const next = projects[(i + 1) % projects.length];
+const heads = [L('Problem', 'Vấn đề'), L('What I did', 'Cách làm'), L('Result', 'Kết quả')];
+const gallery = [p.phone, ...(p.extra ?? [])].filter(Boolean) as NonNullable<Project['phone']>[];
+---
+<Layout lang={lang} title={L(p.name)} description={L(p.pitch)}>
+  <header class="wrap page-head">
+    <a class="back" href={href(lang, '/work/')}><Icon name="left" />{L('All projects', 'Tất cả dự án')}</a>
+    <p class="eyebrow">{L(p.name)} · {L(p.kind)}</p>
+    <h1><span class="ln"><span>{L(p.pitch)}</span></span></h1>
+    <dl class="meta rv-s">
+      <div><dt>{L('Role', 'Vai trò')}</dt><dd>{L(p.role)}</dd></div>
+      <div><dt>{L('Timeline', 'Thời gian')}</dt><dd>{L(p.when)}</dd></div>
+      <div><dt>{L('Stack', 'Công nghệ')}</dt><dd>{p.stack}</dd></div>
+      <div><dt>{L('Link', 'Đường dẫn')}</dt><dd>{p.url
+        ? <a class="ulink" href={p.url} target="_blank" rel="noopener"><span>{host(p.url)}</span><Icon name="out" /></a>
+        : <span class="muted">{L('Internal system', 'Hệ thống nội bộ')}</span>}</dd></div>
+    </dl>
+  </header>
+
+  <div class="wrap hero-vis rv"><Visual p={p} lang={lang} pan eager /></div>
+
+  <section class="wrap block">
+    <h2 class="rv">{L('Context', 'Bối cảnh')}</h2>
+    <p class="ctx rv">{L(p.context)}</p>
+  </section>
+
+  <section class="wrap block">
+    <h2 class="rv">{L('Problems and how I solved them', 'Vấn đề và cách tôi giải quyết')}</h2>
+    <ol class="chs">
+      {p.challenges.map((c, k) => (
+        <li class="ch rv">
+          <div class="ch-h"><span class="num">0{k + 1}</span><h3>{L(c.title)}</h3></div>
+          <div class="par">
+            <div><b>{heads[0]}</b><p>{L(c.problem)}</p></div>
+            <div><b>{heads[1]}</b><p>{L(c.approach)}</p></div>
+            <div class="res"><b>{heads[2]}</b><p>{L(c.result)}</p></div>
+          </div>
+          {p.slug === 'fda-plus' && k === 0 && (
+            <figure class="code">
+              <figcaption>verify/breaker.py · {L('simplified', 'rút gọn')}</figcaption>
+<pre><code><b>if</b> breaker.is_open():
+    <b>raise</b> RetryLater(after=breaker.cooldown)
+
+<b>with</b> bucket.take(timeout=2.0):          <i># rate limit</i>
+    <b>try</b>:
+        resp = client.post(url, json=payload, timeout=(3, 10))
+        breaker.record_success()
+    <b>except</b> (Timeout, ConnectionError):
+        breaker.record_failure()
+        <b>raise</b> RetryLater(after=backoff(attempt))</code></pre>
+            </figure>
+          )}
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  {gallery.length > 0 && (
+    <section class="wrap block">
+      <h2 class="rv">{L('Screens', 'Màn hình')}</h2>
+      <div class:list={['gal rv-s', { app: p.app }]}>
+        {gallery.map((im, k) => (
+          <figure class:list={['g', { tall: im.height / im.width > 1.4, long: im.height / im.width > 3 }]} data-tilt="4">
+            <Image src={im} alt={`${L(p.name)} · ${L('screen', 'màn hình')} ${k + 1}`} widths={[480, 900]} sizes="(max-width: 760px) 90vw, 40vw" loading="lazy" />
+          </figure>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="wrap">
+    <a class="next rv" href={href(lang, `/work/${next.slug}/`)}>
+      <div class="next-txt">
+        <span class="muted">{L('Next project', 'Dự án tiếp theo')}</span>
+        <b>{L(next.name)}</b>
+        <span class="pitch">{L(next.pitch)}</span>
+      </div>
+      <Icon name="right" class="next-i" />
+    </a>
+  </section>
+</Layout>
+
+<style>
+  .back{display:flex;width:fit-content;align-items:center;gap:8px;margin-bottom:28px;font-size:14.5px;font-weight:500;color:var(--muted);text-decoration:none;transition:color .2s,gap .3s var(--spring)}
+  .back:hover{color:var(--ink);gap:12px}
+  .back :global(.ico){width:16px;height:16px}
+  .page-head h1{font-size:clamp(34px,4.8vw,68px);max-width:17em}
+  .meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:48px}
+  .meta div{padding:18px 20px;border-radius:18px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}
+  .meta dt{font-size:13.5px;color:var(--muted)}
+  .meta div{min-width:0}
+  .meta dd{margin-top:4px;font-size:15.5px;font-weight:500;overflow-wrap:anywhere}
+  .hero-vis :global(.frame-view){aspect-ratio:16/9}
+  .hero-vis :global(.pipe){min-height:clamp(300px,28vw,400px)}
+  .hero-vis :global(.fan){min-height:clamp(380px,44vw,620px)}
+  .hero-vis :global(.fan .scr){width:min(26%,260px)}
+  .block{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:24px clamp(32px,6vw,96px);padding-top:clamp(72px,9vw,128px)}
+  .block > h2{font-size:clamp(24px,2.4vw,32px);position:sticky;top:96px;align-self:start}
+  .ctx{font:500 clamp(20px,2vw,27px)/1.55 var(--f-display);letter-spacing:-.01em;color:var(--ink-2)}
+  .chs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:20px}
+  .ch{display:flex;flex-direction:column;gap:18px;padding:clamp(22px,2.4vw,32px);border-radius:var(--r);background:var(--card);box-shadow:var(--sh-1)}
+  .ch-h{display:flex;align-items:baseline;gap:16px}
+  .ch-h span{font-size:14px;color:var(--dim)}
+  .ch-h h3{font-size:clamp(22px,2.2vw,30px)}
+  .par{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .par div{display:flex;flex-direction:column;gap:6px;padding:16px 18px;border-radius:14px;background:var(--bg)}
+  .par b{font-size:13.5px;font-weight:600;color:var(--muted)}
+  .par p{font-size:15.5px;line-height:1.6;color:var(--ink-2)}
+  .par .res{background:color-mix(in srgb,var(--ok) 10%,var(--card))}
+  .par .res b{color:var(--ok)}
+  .code{border-radius:14px;background:var(--band);color:var(--band-fg);overflow:hidden}
+  .code figcaption{padding:12px 18px;font-size:13.5px;color:var(--band-muted);border-bottom:1px solid var(--band-line)}
+  .code pre{margin:0;padding:18px;overflow-x:auto;font:400 13.5px/1.8 ui-monospace,"SFMono-Regular",Consolas,monospace;color:#C9C8CD}
+  .code b{color:#fff;font-weight:600}
+  .code i{color:#8E8D92;font-style:normal}
+  .gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+  .gal.app{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .g{border-radius:20px;overflow:hidden;background:var(--card);box-shadow:var(--sh-1);transition:transform .4s var(--ease)}
+  .g.long{max-height:720px;overflow-y:auto;overscroll-behavior:contain}
+  .g img{width:100%}
+  .next{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:24px;margin-top:clamp(88px,10vw,140px);padding:clamp(28px,4vw,48px);border-radius:30px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);text-decoration:none;transition:box-shadow .4s,transform .5s var(--spring)}
+  .next:hover{box-shadow:var(--sh-2),inset 0 0 0 1px var(--line);transform:translateY(-4px)}
+  .next-txt{display:flex;flex-direction:column;gap:6px}
+  .next-txt span{font-size:14.5px}
+  .next b{font:600 clamp(34px,5vw,68px)/1.15 var(--f-display);letter-spacing:-.03em}
+  .next .pitch{font-size:16px;color:var(--ink-2)}
+  .next :global(.next-i){width:clamp(36px,4vw,56px);height:clamp(36px,4vw,56px);stroke-width:1.4;transition:transform .5s var(--spring)}
+  .next:hover :global(.next-i){transform:translateX(10px)}
+  @media (max-width:980px){
+    .meta{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .block{grid-template-columns:minmax(0,1fr)}
+    .block > h2{position:static}
+    .par{grid-template-columns:minmax(0,1fr)}
+  }
+  @media (max-width:600px){ .gal{grid-template-columns:minmax(0,1fr)} .gal.app{grid-template-columns:repeat(2,minmax(0,1fr))} .meta div{padding:14px 16px} .hero-vis :global(.fan .scr){width:36%} .hero-vis :global(.fan){min-height:360px} }
+</style>

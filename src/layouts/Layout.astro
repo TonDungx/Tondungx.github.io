@@ -11,12 +11,11 @@ const base = basePath(Astro.url.pathname);
 const other: Lang = lang === 'en' ? 'vi' : 'en';
 const nav = [
   ['/work/', L('Work', 'Dự án')],
-  ['/experience/', L('Experience', 'Kinh nghiệm')],
-  ['/skills/', L('Skills', 'Kỹ năng')],
   ['/about/', L('About', 'Giới thiệu')],
 ] as const;
 const isCurrent = (p: string) => base.startsWith(p);
 const fullTitle = base === '/' ? `Dương Tôn Dũng · Full-Stack Developer` : `${title} · Dương Tôn Dũng`;
+const email = 'dungduongton@gmail.com';
 ---
 <!doctype html>
 <html lang={lang}>
@@ -27,7 +26,7 @@ const fullTitle = base === '/' ? `Dương Tôn Dũng · Full-Stack Developer` : 
   <meta name="description" content={description} />
   <meta property="og:title" content={fullTitle} />
   <meta property="og:description" content={description} />
-  <meta name="theme-color" content="#0E0F11" />
+  <meta name="theme-color" content="#F3F1EC" />
   <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
   <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
   <meta property="og:type" content="website" />
@@ -36,22 +35,27 @@ const fullTitle = base === '/' ? `Dương Tôn Dũng · Full-Stack Developer` : 
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" />
   <noscript><style>.rv:not(.in),.rv-s:not(.in) > *{opacity:1;transform:none}</style></noscript>
   <ClientRouter />
 </head>
 <body>
+  <a class="skip" href="#main">{L('Skip to content', 'Bỏ qua menu')}</a>
   <header class="nav">
     <div class="wrap nav-in">
-      <a class="brand" href={href(lang, '/')}><b>Dương Tôn Dũng</b><span>Full-Stack Developer</span></a>
+      <a class="brand" href={href(lang, '/')} aria-label={L('Home', 'Trang chủ')}>
+        <span class="mono" aria-hidden="true">D</span>
+        <span class="who"><b>Dương Tôn Dũng</b><span>Full-Stack Developer</span></span>
+      </a>
       <nav class="links" aria-label={L('Sections', 'Mục')}>
         {nav.map(([p, label]) => <a href={href(lang, p)} aria-current={isCurrent(p) ? 'page' : undefined}>{label}</a>)}
+        <a href="/resume.pdf" target="_blank" rel="noopener">{L('Résumé', 'CV')}</a>
       </nav>
       <div class="tools">
         <a class="lang" href={href(other, base)} hreflang={other} lang={other} aria-label={other === 'vi' ? 'Tiếng Việt' : 'English'}>
-          <span aria-current={lang === 'en' ? 'true' : undefined}>EN</span><span aria-current={lang === 'vi' ? 'true' : undefined}>VI</span>
+          <span aria-current={lang === 'vi' ? 'true' : undefined}>VI</span><span aria-current={lang === 'en' ? 'true' : undefined}>EN</span>
         </a>
-        <a class="pill contact-btn" href={href(lang, '/contact/')} aria-current={isCurrent('/contact/') ? 'page' : undefined}>{L('Contact', 'Liên hệ')}</a>
+        <a class="btn talk" href="#contact">{L('Get in touch', 'Liên hệ')}</a>
         <button class="menu-btn" type="button" data-menu-open aria-label={L('Open menu', 'Mở menu')}><Icon name="menu" /></button>
       </div>
     </div>
@@ -65,25 +69,39 @@ const fullTitle = base === '/' ? `Dương Tôn Dũng · Full-Stack Developer` : 
     <nav class="sheet-links">
       <a href={href(lang, '/')}>{L('Home', 'Trang chủ')}</a>
       {nav.map(([p, label]) => <a href={href(lang, p)}>{label}</a>)}
-      <a href={href(lang, '/contact/')}>{L('Contact', 'Liên hệ')}</a>
+      <a href="#contact">{L('Contact', 'Liên hệ')}</a>
+      <a href="/resume.pdf" target="_blank" rel="noopener">{L('Résumé (PDF)', 'CV (PDF)')}</a>
     </nav>
-    <a class="pill ghost" href={href(other, base)} hreflang={other}>{other === 'vi' ? 'Tiếng Việt' : 'English'}</a>
+    <a class="btn ghost" href={href(other, base)} hreflang={other}>{other === 'vi' ? 'Tiếng Việt' : 'English'}</a>
   </dialog>
 
-  <main transition:animate="fade">
+  <main id="main" transition:animate="fade">
     <slot />
   </main>
 
-  <footer>
-    <div class="wrap foot">
-      <span>© 2026 Dương Tôn Dũng</span>
-      <span class="foot-links">
-        <a href="https://github.com/TonDungx" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://www.linkedin.com/in/duong-ton-dung-10705a25b/" target="_blank" rel="noopener">LinkedIn</a>
-        <a href="/resume.pdf" target="_blank" rel="noopener">{L('Résumé', 'CV')}</a>
-      </span>
+  <section id="contact" class="band contact" aria-labelledby="contact-h">
+    <div class="wrap">
+      <p class="eyebrow">{L('Contact', 'Liên hệ')}</p>
+      <h2 id="contact-h" class="rv">{L('Have a system that has to work, or a site that has to sell? Let’s talk.', 'Bạn cần một hệ thống phải chạy đúng, hay một website phải bán được hàng? Nói chuyện nhé.')}</h2>
+      <div class="mail rv">
+        <a id="email" href={`mailto:${email}`}>{email}</a>
+        <button class="btn copy" type="button" data-copy={email} data-select="email">
+          <Icon name="copy" class="idle" /><span class="idle">{L('Copy email', 'Sao chép email')}</span>
+          <Icon name="check" class="ok" /><span class="ok">{L('Copied', 'Đã sao chép')}</span>
+        </button>
+      </div>
+      <ul class="ch rv-s">
+        <li><a href="https://www.linkedin.com/in/duong-ton-dung-10705a25b/" target="_blank" rel="noopener"><Icon name="in" /><span>LinkedIn</span><Icon name="out" class="go" /></a></li>
+        <li><a href="https://github.com/TonDungx" target="_blank" rel="noopener"><Icon name="gh" /><span>GitHub</span><Icon name="out" class="go" /></a></li>
+        <li><a href="/resume.pdf" target="_blank" rel="noopener"><Icon name="download" /><span>{L('Résumé (PDF)', 'CV (PDF)')}</span><Icon name="out" class="go" /></a></li>
+        <li><a href="tel:+84848444343"><Icon name="phone" /><span class="num">+84 848 444 343</span></a></li>
+      </ul>
+      <div class="foot">
+        <span>© 2026 Dương Tôn Dũng · {L('Hanoi, Vietnam', 'Hà Nội, Việt Nam')}</span>
+        <a href="#main" class="top">{L('Back to top', 'Lên đầu trang')} ↑</a>
+      </div>
     </div>
-  </footer>
+  </section>
 </body>
 </html>
 
@@ -91,6 +109,7 @@ const fullTitle = base === '/' ? `Dương Tôn Dũng · Full-Stack Developer` : 
   // Runs on first load and after every client-side navigation.
   document.addEventListener('astro:page-load', () => {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fine = matchMedia('(pointer: fine)').matches;
 
     // scroll reveal
     const items = document.querySelectorAll<HTMLElement>('.rv, .rv-s');
@@ -100,6 +119,28 @@ const fullTitle = base === '/' ? `Dương Tôn Dũng · Full-Stack Developer` : 
       const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
       items.forEach(el => io.observe(el));
     }
+
+    // count-up numbers: <b data-count="120" data-prefix="~">
+    const counters = document.querySelectorAll<HTMLElement>('[data-count]');
+    const run = (el: HTMLElement) => {
+      const end = Number(el.dataset.count), pre = el.dataset.prefix ?? '', suf = el.dataset.suffix ?? '';
+      if (reduce) { el.textContent = pre + end + suf; return; }
+      const t0 = performance.now(), dur = 1400;
+      const step = (t: number) => { const k = Math.min((t - t0) / dur, 1); el.textContent = pre + Math.round(end * (1 - Math.pow(1 - k, 3))) + suf; if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    };
+    const cio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { run(e.target as HTMLElement); cio.unobserve(e.target); } }), { threshold: 0.6 });
+    counters.forEach(c => cio.observe(c));
+
+    // 3D tilt on cards that opt in (fine pointers only)
+    if (fine && !reduce) document.querySelectorAll<HTMLElement>('[data-tilt]').forEach(el => {
+      const max = Number(el.dataset.tilt) || 6;
+      el.addEventListener('pointermove', e => {
+        const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        el.style.transform = `perspective(1000px) rotateX(${-y * max}deg) rotateY(${x * max}deg)`;
+      });
+      el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+    });
 
     // mobile menu (native <dialog>: Esc and focus trap come for free)
     const menu = document.querySelector<HTMLDialogElement>('[data-menu]');
@@ -114,46 +155,67 @@ const fullTitle = base === '/' ? `Dương Tôn Dũng · Full-Stack Developer` : 
     }));
   });
 
-  // sticky nav gets a hairline once the page scrolls
+  // nav: hairline + blur once the page scrolls
   const onScroll = () => document.querySelector('.nav')?.classList.toggle('scrolled', scrollY > 8);
   addEventListener('scroll', onScroll, { passive: true });
   document.addEventListener('astro:page-load', onScroll);
 </script>
 
 <style is:global>
-  .nav{position:sticky;top:0;z-index:40;background:var(--bg);padding-top:env(safe-area-inset-top,0px);transition:box-shadow .3s}
-  .nav.scrolled{box-shadow:0 1px 0 var(--line)}
-  .nav-in{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-block:18px}
-  .brand{display:flex;align-items:baseline;gap:10px;text-decoration:none;font-size:14.5px;min-width:0}
-  .brand b{font-weight:600;white-space:nowrap}
-  .brand span{color:var(--muted);white-space:nowrap}
-  .links{display:flex;gap:4px}
-  .links a{position:relative;padding:8px 14px;font-size:14.5px;color:var(--muted);text-decoration:none;border-radius:999px;transition:color .2s,background .2s}
-  .links a:hover{color:var(--fg)}
-  .links a[aria-current="page"]{color:var(--fg);background:var(--surface)}
+  .skip{position:fixed;left:16px;top:-60px;z-index:60;padding:10px 16px;border-radius:999px;background:var(--ink);color:var(--paper);text-decoration:none;transition:top .2s}
+  .skip:focus{top:12px}
+  .nav{position:sticky;top:0;z-index:40;padding-top:env(safe-area-inset-top,0px);transition:background .3s,box-shadow .3s,backdrop-filter .3s}
+  .nav.scrolled{background:rgba(243,241,236,.82);backdrop-filter:saturate(1.4) blur(14px);box-shadow:0 1px 0 var(--line)}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-block:14px}
+  .brand{display:flex;align-items:center;gap:12px;text-decoration:none;min-width:0}
+  .mono{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--ink);color:var(--paper);font:700 18px/1 var(--f-display);transition:transform .5s var(--spring)}
+  .brand:hover .mono{transform:rotate(-8deg) scale(1.06)}
+  .who{display:flex;flex-direction:column;line-height:1.25;font-size:14.5px}
+  .who b{font-weight:600;white-space:nowrap}
+  .who span{color:var(--muted);font-size:13px;white-space:nowrap}
+  .links{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 1px var(--line)}
+  .links a{padding:8px 16px;font-size:14.5px;font-weight:500;color:var(--ink-2);text-decoration:none;border-radius:999px;transition:color .2s,background .2s}
+  .links a:hover{color:var(--ink);background:var(--bg)}
+  .links a[aria-current="page"]{color:var(--paper);background:var(--ink)}
   .tools{display:flex;align-items:center;gap:10px}
   .lang{display:inline-flex;gap:2px;padding:3px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line-2);text-decoration:none;font-size:12.5px;font-weight:600}
   .lang span{padding:6px 10px;border-radius:999px;color:var(--dim);transition:color .2s,background .2s}
-  .lang span[aria-current]{background:var(--surface-2);color:var(--fg)}
-  .lang:hover span:not([aria-current]){color:var(--fg)}
-  .contact-btn{min-height:40px;padding:8px 18px;font-size:14.5px}
+  .lang span[aria-current]{background:var(--ink);color:var(--paper)}
+  .lang:hover span:not([aria-current]){color:var(--ink)}
+  .talk{min-height:42px;padding:9px 18px;font-size:14.5px}
   .menu-btn{display:none;width:44px;height:44px;place-items:center;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line-2)}
-  .sheet{border:0;padding:calc(env(safe-area-inset-top,0px) + 18px) var(--gutter) calc(env(safe-area-inset-bottom,0px) + 28px);margin:0;width:100%;max-width:none;height:100%;max-height:none;background:var(--bg);color:var(--fg);flex-direction:column;gap:32px}
+  .sheet{border:0;padding:calc(env(safe-area-inset-top,0px) + 18px) var(--gutter) calc(env(safe-area-inset-bottom,0px) + 28px);margin:0;width:100%;max-width:none;height:100%;max-height:none;background:var(--bg);color:var(--ink);flex-direction:column;gap:32px}
   .sheet[open]{display:flex;animation:fadeUp .4s var(--ease)}
   .sheet::backdrop{background:var(--bg)}
   .sheet-top{display:flex;justify-content:space-between;align-items:center}
   .sheet-top button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line-2)}
   .sheet-links{display:flex;flex-direction:column;border-top:1px solid var(--line)}
-  .sheet-links a{padding:16px 0;border-bottom:1px solid var(--line);font:500 30px/1.25 var(--f-display);letter-spacing:-.03em;text-decoration:none}
-  .sheet .pill{align-self:flex-start;margin-top:auto}
-  footer{border-top:1px solid var(--line);margin-top:48px}
-  .foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;padding-block:28px calc(env(safe-area-inset-bottom,0px) + 36px);font-size:14px;color:var(--muted)}
-  .foot-links{display:flex;gap:22px}
-  .foot a{text-decoration:none;transition:color .2s}
-  .foot a:hover{color:var(--fg)}
-  @media (max-width:980px){
-    .links,.lang,.contact-btn{display:none}
+  .sheet-links a{padding:16px 0;border-bottom:1px solid var(--line);font:600 30px/1.25 var(--f-display);letter-spacing:-.02em;text-decoration:none}
+  .sheet .btn{align-self:flex-start;margin-top:auto}
+
+  .contact{padding-block:clamp(88px,11vw,150px) 0;margin-top:clamp(40px,6vw,80px)}
+  .contact h2{font-size:clamp(30px,4vw,56px);margin-top:18px;max-width:17em}
+  .mail{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px 24px;margin-top:56px;padding-block:28px;border-block:1px solid var(--band-line)}
+  .mail a{font:600 clamp(24px,3.4vw,46px)/1.2 var(--f-display);letter-spacing:-.02em;text-decoration:none;overflow-wrap:anywhere;transition:color .25s}
+  .mail a:hover{color:#fff}
+  .copy .ok{display:none}
+  .copy.done .ok{display:inline}
+  .copy.done .idle{display:none}
+  .copy.done{background:var(--ok);color:#fff}
+  .ch{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .ch a{display:flex;align-items:center;gap:12px;padding:24px 0;border-bottom:1px solid var(--band-line);text-decoration:none;color:var(--band-muted);transition:color .25s}
+  .ch li + li a{padding-left:20px}
+  .ch li:not(:last-child) a{border-right:1px solid var(--band-line);padding-right:20px}
+  .ch a:hover{color:var(--band-fg)}
+  .ch .go{margin-left:auto;width:16px;height:16px;opacity:.5;transition:transform .35s var(--spring),opacity .2s}
+  .ch a:hover .go{transform:translate(2px,-2px);opacity:1}
+  .foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;padding-block:36px calc(env(safe-area-inset-bottom,0px) + 40px);font-size:14px;color:var(--band-muted)}
+  .foot a{text-decoration:none}
+  .foot a:hover{color:var(--band-fg)}
+  @media (max-width:900px){
+    .links,.lang,.talk{display:none}
     .menu-btn{display:grid}
+    .ch{grid-template-columns:minmax(0,1fr)} .ch li + li a{padding-left:0} .ch li:not(:last-child) a{border-right:0}
   }
-  @media (max-width:420px){.brand span{display:none}}
+  @media (max-width:400px){ .who span{display:none} }
 </style>

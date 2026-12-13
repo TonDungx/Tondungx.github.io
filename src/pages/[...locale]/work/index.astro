@@ -1,59 +1,52 @@
 ---
-import { Image } from 'astro:assets';
 import Layout from '../../../layouts/Layout.astro';
 import Icon from '../../../components/Icon.astro';
-import NextChapter from '../../../components/NextChapter.astro';
-import { projects, archive, host } from '../../../data/projects';
+import Visual from '../../../components/Visual.astro';
+import { projects, archive } from '../../../data/projects';
 import { localePaths, langOf, t, href } from '../../../lib/i18n';
 
 export const getStaticPaths = localePaths;
 const lang = langOf(Astro.params.locale);
 const L = t(lang);
-const [fda, ...rest] = projects;
+const group = (slug: string) => slug === 'fda-plus' ? 'company' : ['kipi', 'cleandrive'].includes(slug) ? 'own' : 'client';
+const filters = [
+  ['all', L('All', 'Tất cả'), projects.length],
+  ['company', L('At FPT IS', 'Ở FPT IS'), projects.filter(p => group(p.slug) === 'company').length],
+  ['client', L('For clients', 'Cho khách'), projects.filter(p => group(p.slug) === 'client').length],
+  ['own', L('My products', 'Sản phẩm riêng'), projects.filter(p => group(p.slug) === 'own').length],
+] as const;
 ---
-<Layout lang={lang} title={L('Work', 'Dự án')} description={L('Production systems at FPT IS, client work, and products I built on my own.', 'Hệ thống chạy thật ở FPT IS, dự án cho khách và sản phẩm tôi tự làm.')}>
-  <header class="wrap page-head rule">
-    <p class="kicker"><span class="num">01</span><i></i><span>{L('Work', 'Dự án')}</span></p>
-    <h1><span class="ln"><span>{L('At work, and on my own.', 'Ở công ty, và tự làm.')}</span></span></h1>
+<Layout lang={lang} title={L('Work', 'Dự án')} description={L('Every project with the problem it solved: enterprise systems at FPT IS, client websites and my own apps.', 'Toàn bộ dự án kèm vấn đề mỗi dự án giải quyết: hệ thống doanh nghiệp ở FPT IS, website cho khách và app của riêng tôi.')}>
+  <header class="wrap page-head">
+    <p class="eyebrow">{L('Work', 'Dự án')}</p>
+    <h1><span class="ln"><span>{L('Seven products. Each one solves a real problem.', 'Bảy sản phẩm. Mỗi cái giải một bài toán thật.')}</span></span></h1>
+    <p class="lead">{L('Open any project to see the problem, what I did and what changed.', 'Mở từng dự án để xem vấn đề, cách tôi làm và kết quả.')}</p>
   </header>
 
   <section class="wrap">
-    <article class="fda rv">
-      <div class="fda-txt">
-        <p class="meta">FPT IS · {L(fda.when!)}</p>
-        <h2>{L(fda.name)}</h2>
-        <p class="pitch">{L(fda.pitch)}</p>
-        <dl class="pdr">
-          <div><dt>{L('Problem', 'Vấn đề')}</dt><dd>{L('Accountants typed and checked every invoice by hand.', 'Kế toán gõ tay và kiểm tra từng hoá đơn.')}</dd></div>
-          <div><dt>{L('Built', 'Đã làm')}</dt><dd>{L('Intake, recognition, tax checks, three-way matching, a bank API and SSO.', 'Tiếp nhận, nhận dạng, tra thuế, đối soát ba chiều, API ngân hàng và SSO.')}</dd></div>
-          <div><dt>{L('Result', 'Kết quả')}</dt><dd>{L('Invoices go from email to SAP on their own.', 'Hoá đơn tự đi từ email vào SAP.')}</dd></div>
-        </dl>
-        <p class="stack">{fda.stack}</p>
-        <a class="pill" href={href(lang, fda.href)}>{L(fda.label!)}<Icon name="right" /></a>
-      </div>
-      <div class="fda-fig rv-s" aria-label={L('Diagram of the invoice pipeline', 'Sơ đồ luồng xử lý hoá đơn')}>
-        <span class="cap">{L('Where an invoice goes', 'Hành trình của một hoá đơn')}</span>
-        <div class="lane"><span>Mailbox</span><Icon name="right" /><span>{L('Intake', 'Tiếp nhận')}</span><Icon name="right" /><span>{L('Recognise', 'Nhận dạng')}</span></div>
-        <div class="lane"><span class="hot">{L('Verify', 'Xác thực thuế')}</span><Icon name="right" /><span>{L('Match', 'Đối soát')}</span><Icon name="right" /><span>{L('Post', 'Hạch toán')}</span></div>
-        <div class="lane"><span class="dim">MongoDB</span><span class="dim">OpenShift</span><span class="dim">SAP</span></div>
-      </div>
-    </article>
-
-    <div class="grid">
-      {rest.map(p => (
-        <article class="card rv">
-          <a class="shot" href={p.href} target="_blank" rel="noopener" aria-label={L(p.name)}>
-            {p.image && <Image src={p.image} alt="" widths={[720, 1200]} sizes="(max-width: 860px) 100vw, 50vw" loading="lazy" />}
-          </a>
-          <div class="c-top"><h3>{L(p.name)}</h3><span class="muted">{L(p.kind)}{p.when && ` · ${L(p.when)}`}</span></div>
-          <p class="pitch">{L(p.pitch)}</p>
-          <div class="c-foot"><span class="stack">{p.stack}</span><a class="ulink" href={p.href} target="_blank" rel="noopener"><span>{host(p.href)}</span><Icon name="out" /></a></div>
-        </article>
+    <div class="filters" role="toolbar" aria-label={L('Filter projects', 'Lọc dự án')} data-filters>
+      {filters.map(([k, label, n], i) => (
+        <button type="button" data-f={k} aria-pressed={i === 0 ? 'true' : 'false'}>{label}<span class="num">{n}</span></button>
       ))}
     </div>
 
+    <ul class="grid" data-grid>
+      {projects.map((p, i) => (
+        <li class:list={['item rv', { wide: i === 0 }]} data-g={group(p.slug)}>
+          <a href={href(lang, `/work/${p.slug}/`)}>
+            <div class="vis"><Visual p={p} lang={lang} eager={i < 2} /></div>
+            <div class="txt">
+              <div class="top"><h2>{L(p.name)}</h2><span class="muted">{L(p.kind)} · {L(p.when)}</span></div>
+              <p>{L(p.pitch)}</p>
+              <span class="more">{L('Read the case study', 'Xem chi tiết')}<Icon name="right" /></span>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+
     <div class="arch">
-      <h2 class="rv">{L('Smaller things', 'Dự án nhỏ hơn')}</h2>
+      <h2 class="rv">{L('Smaller tools', 'Công cụ nhỏ hơn')}</h2>
       <ul class="rows rv-s">
         {archive.map(a => (
           <li><b>{L(a.name)}</b><span class="what">{L(a.what)}</span><span class="stack">{a.stack}</span><span class="note">{L(a.note)}</span></li>
@@ -61,45 +54,59 @@ const [fda, ...rest] = projects;
       </ul>
     </div>
   </section>
-
-  <NextChapter lang={lang} to="/experience/" num="02" title={L('Experience', 'Kinh nghiệm')} />
 </Layout>
 
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const bar = document.querySelector<HTMLElement>('[data-filters]');
+    if (!bar) return;
+    const items = [...document.querySelectorAll<HTMLElement>('[data-grid] > li')];
+    bar.querySelectorAll<HTMLButtonElement>('[data-f]').forEach(b => b.addEventListener('click', () => {
+      const f = b.dataset.f!;
+      bar.querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      const apply = () => items.forEach(it => { it.hidden = f !== 'all' && it.dataset.g !== f; });
+      // morph the grid where the browser supports view transitions
+      (document as any).startViewTransition ? (document as any).startViewTransition(apply) : apply();
+    }));
+  });
+</script>
+
 <style>
-  .fda{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:12px;margin-top:56px;padding:12px;border-radius:24px;background:var(--surface)}
-  .fda-txt{padding:28px 24px 28px 28px;display:flex;flex-direction:column;gap:20px;align-items:flex-start}
-  .meta{font-size:14px;color:var(--muted)}
-  .fda h2{font-size:clamp(36px,4.4vw,64px);letter-spacing:-.04em}
-  .pitch{color:var(--fg-2);font-size:17px}
-  .pdr{display:flex;flex-direction:column;gap:12px;margin:0}
-  .pdr div{display:grid;grid-template-columns:90px minmax(0,1fr);gap:16px;font-size:15.5px;line-height:1.6}
-  .pdr dt{color:var(--muted)}
-  .pdr dd{margin:0;color:var(--fg-2)}
-  .stack{font-size:14px;color:var(--muted)}
-  .fda-fig{border-radius:16px;background:var(--bg);padding:clamp(24px,4vw,44px);display:flex;flex-direction:column;justify-content:center;gap:14px}
-  .cap{font-size:14px;color:var(--muted)}
-  .lane{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-  .lane span{font-size:14px;font-weight:500;padding:11px 14px;border-radius:10px;background:var(--surface-2)}
-  .lane span.hot{background:var(--fg);color:var(--bg)}
-  .lane span.dim{background:transparent;box-shadow:inset 0 0 0 1px var(--line-2);color:var(--muted)}
-  .lane :global(.ico){width:16px;height:16px;color:var(--dim)}
-  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:72px 24px;margin-top:96px}
-  .card{display:flex;flex-direction:column;gap:14px;min-width:0}
-  .shot{display:block;aspect-ratio:16/10;border-radius:16px;overflow:hidden;background:var(--surface);margin-bottom:8px}
-  .shot :global(img){width:100%;height:100%;object-fit:cover;object-position:top left;transition:transform 1.2s var(--ease)}
-  .card:hover .shot :global(img){transform:scale(1.04)}
-  .c-top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
-  .c-top h3{font-size:clamp(26px,2.6vw,36px);letter-spacing:-.035em}
-  .c-top span{font-size:14px}
-  .c-foot{display:flex;justify-content:space-between;align-items:center;gap:8px 20px;flex-wrap:wrap;font-size:14.5px}
-  .arch{margin-top:120px}
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:32px}
+  .filters button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;font-size:15px;font-weight:500;box-shadow:inset 0 0 0 1.5px var(--line-2);transition:background .25s,color .25s,box-shadow .25s}
+  .filters button:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+  .filters button span{font-size:12.5px;padding:1px 8px;border-radius:999px;background:var(--bg);color:var(--muted)}
+  .filters [aria-pressed=true]{background:var(--ink);color:var(--paper);box-shadow:none}
+  .filters [aria-pressed=true] span{background:rgba(255,255,255,.16);color:var(--paper)}
+  .grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+  .item{view-transition-name:auto}
+  .item[hidden]{display:none}
+  .item a{display:flex;flex-direction:column;gap:6px;height:100%;padding:14px;border-radius:28px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);text-decoration:none;transition:box-shadow .4s,transform .5s var(--spring)}
+  .item a:hover{box-shadow:var(--sh-2),inset 0 0 0 1px var(--line);transform:translateY(-4px)}
+  .vis{aspect-ratio:16/11.5;display:flex}
+  .vis > :global(*){flex:1}
+  .vis :global(.frame){height:100%;display:flex;flex-direction:column}
+  .vis :global(.frame-view){flex:1;aspect-ratio:auto}
+  .vis :global(.fan){min-height:0;height:100%}
+  .wide{grid-column:1/-1}
+  .wide .vis{aspect-ratio:21/8}
+  .txt{display:flex;flex-direction:column;gap:8px;padding:16px 10px 10px}
+  .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px 16px;flex-wrap:wrap}
+  .top h2{font-size:clamp(24px,2.4vw,32px)}
+  .top span{font-size:14px}
+  .txt p{color:var(--ink-2);font-size:16px}
+  .more{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-weight:600;font-size:15px}
+  .more :global(.ico){width:18px;height:18px;transition:transform .4s var(--spring)}
+  .item a:hover .more :global(.ico){transform:translateX(4px)}
+  .arch{margin-top:clamp(88px,10vw,140px)}
   .arch h2{font-size:clamp(26px,2.8vw,36px);margin-bottom:20px}
   .rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-  .rows li{display:grid;grid-template-columns:240px minmax(0,1fr) 220px 110px;gap:24px;align-items:baseline;padding-block:20px;border-bottom:1px solid var(--line)}
-  .rows b{font-weight:500}
-  .what{color:var(--fg-2);font-size:15.5px}
+  .rows li{display:grid;grid-template-columns:220px minmax(0,1fr) 220px 100px;gap:24px;align-items:baseline;padding-block:20px;border-bottom:1px solid var(--line)}
+  .rows b{font-weight:600}
+  .what{color:var(--ink-2);font-size:15.5px}
+  .stack{font-size:14px;color:var(--muted)}
   .note{font-size:14px;color:var(--muted);text-align:right}
-  @media (max-width:1060px){ .fda{grid-template-columns:minmax(0,1fr)} .rows li{grid-template-columns:200px minmax(0,1fr) 100px} .rows .stack{display:none} }
-  @media (max-width:860px){ .grid{grid-template-columns:minmax(0,1fr);gap:56px} .fda-txt{padding:20px 12px} }
-  @media (max-width:600px){ .rows li{grid-template-columns:minmax(0,1fr);gap:4px} .note{text-align:left} .pdr div{grid-template-columns:minmax(0,1fr);gap:0} }
+  @media (max-width:1060px){ .rows li{grid-template-columns:200px minmax(0,1fr) 100px} .rows .stack{display:none} }
+  @media (max-width:800px){ .grid{grid-template-columns:minmax(0,1fr)} .wide .vis{aspect-ratio:16/11.5} }
+  @media (max-width:600px){ .rows li{grid-template-columns:minmax(0,1fr);gap:4px} .note{text-align:left} }
 </style>
