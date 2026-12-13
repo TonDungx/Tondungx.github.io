@@ -1,40 +1,89 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import NextChapter from '../../components/NextChapter.astro';
 import { localePaths, langOf, t } from '../../lib/i18n';
 
 export const getStaticPaths = localePaths;
 const lang = langOf(Astro.params.locale);
 const L = t(lang);
+
+const habits = [
+  [L('Read the logs before guessing', 'Đọc log trước khi đoán'), L('Production issues get solved with logs, monitoring and data checks, not hunches.', 'Lỗi trên production được giải bằng log, số liệu giám sát và kiểm tra dữ liệu, không bằng cảm tính.')],
+  [L('Plan for the bad day', 'Tính trước ngày xấu'), L('Timeouts, retries and circuit breakers go in before the outside service fails, not after.', 'Timeout, thử lại, circuit breaker được thêm trước khi dịch vụ bên ngoài sập, không phải sau.')],
+  [L('Make it undoable', 'Làm sao để quay lại được'), L('Deletes go to a bin, answers save on click, deploys are one command. Mistakes should be cheap.', 'Xoá thì vào thùng rác, đáp án lưu ngay khi chọn, triển khai bằng một lệnh. Sai thì phải sửa được rẻ.')],
+];
+const skills = [
+  [L('Backend and APIs', 'Backend và API'), 'Python, FastAPI, Flask, Node.js, C# · REST, microservices'],
+  [L('Data', 'Dữ liệu'), 'MongoDB, PostgreSQL, Elasticsearch, Qdrant'],
+  [L('Integrations and security', 'Tích hợp và bảo mật'), 'SAP, ' + L('tax authority', 'cơ quan thuế') + ', ' + L('bank APIs', 'API ngân hàng') + ' · SAML 2.0, Keycloak, PGP/JWE, JWT'],
+  [L('AI and automation', 'AI và tự động hoá'), L('LLM extraction with JSON Schema, RAG, OCR · Playwright, Selenium', 'Bóc tách bằng LLM theo JSON Schema, RAG, OCR · Playwright, Selenium')],
+  [L('Front-end and apps', 'Giao diện và ứng dụng'), 'React, Vite (SSG), Electron, Kotlin, Jetpack Compose'],
+  [L('Shipping it', 'Triển khai'), 'Docker, OpenShift, Jenkins, GitHub Actions, Nginx, Caddy, Grafana'],
+];
 const facts = [
   [L('Based in', 'Nơi ở'), L('Hanoi, Vietnam', 'Hà Nội, Việt Nam')],
-  [L('Education', 'Học vấn'), L('VNU International School, 2021–2025', 'Trường Quốc tế ĐHQGHN, 2021–2025')],
-  [L('Award', 'Giải thưởng'), L('Third Prize, iCode 2024', 'Giải Ba, iCode 2024')],
+  [L('Education', 'Học vấn'), L('VNU International School, 2021–2025, GPA 3.33/4', 'Trường Quốc tế ĐHQGHN, 2021–2025, GPA 3.33/4')],
+  [L('Award', 'Giải thưởng'), L('Third Prize, iCode 2024 (C/C++)', 'Giải Ba, iCode 2024 (C/C++)')],
   [L('Languages', 'Ngôn ngữ'), L('Vietnamese, English B2 (Aptis)', 'Tiếng Việt, tiếng Anh B2 (Aptis)')],
 ];
 ---
-<Layout lang={lang} title={L('About', 'Giới thiệu')} description={L('Who I am and how I work.', 'Tôi là ai và tôi làm việc thế nào.')}>
-  <header class="wrap page-head rule">
-    <p class="kicker"><span class="num">04</span><i></i><span>{L('About', 'Giới thiệu')}</span></p>
-    <h1><span class="ln"><span>{L('I like systems that are quiet in production.', 'Tôi thích những hệ thống êm ả khi chạy thật.')}</span></span></h1>
+<Layout lang={lang} title={L('About', 'Giới thiệu')} description={L('Who I am, how I work, and the tools I use.', 'Tôi là ai, tôi làm việc thế nào, và công cụ tôi dùng.')}>
+  <header class="wrap page-head intro">
+    <div>
+      <p class="eyebrow">{L('About', 'Giới thiệu')}</p>
+      <h1><span class="ln"><span>{L('I like systems that are quiet in production.', 'Tôi thích những hệ thống êm ả khi chạy thật.')}</span></span></h1>
+      <p class="lead">{L('I started with C/C++ contests at university, then moved into the plumbing of finance, where invoices must reconcile to the last đồng. Today I split my time between an enterprise platform at FPT IS and products I build end to end on my own.', 'Tôi bắt đầu từ các cuộc thi C/C++ thời đại học, rồi đi vào phần “đường ống” của tài chính, nơi hoá đơn phải khớp đến từng đồng. Giờ tôi chia thời gian giữa một nền tảng doanh nghiệp ở FPT IS và các sản phẩm tự làm từ đầu đến cuối.')}</p>
+    </div>
+    <figure class="photo rv" data-tilt="6">
+      <div class="ph" aria-hidden="true">DTD</div>
+      <figcaption>{L('Portrait goes here', 'Ảnh chân dung đặt ở đây')}</figcaption>
+    </figure>
   </header>
 
-  <section class="wrap about">
-    <p class="story rv">{L('From C/C++ contests at university to the plumbing of finance, where invoices must reconcile to the last đồng. I read the logs before guessing, plan for things going wrong, and leave a system easier to run than I found it.', 'Từ các cuộc thi C/C++ thời đại học đến phần “đường ống” của tài chính, nơi hoá đơn phải khớp đến từng đồng. Tôi đọc log trước khi phỏng đoán, tính trước lúc hệ thống trục trặc, và để lại hệ thống dễ vận hành hơn lúc tôi nhận.')}</p>
-    <dl class="facts rv-s">
-      {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
-    </dl>
+  <section class="wrap sec habits">
+    <h2 class="sec-title rv">{L('How I work', 'Cách tôi làm việc')}</h2>
+    <ol class="hb rv-s">
+      {habits.map(([h, d], i) => <li><span class="num">0{i + 1}</span><h3>{h}</h3><p>{d}</p></li>)}
+    </ol>
   </section>
 
-  <NextChapter lang={lang} to="/contact/" num="05" title={L('Contact', 'Liên hệ')} />
+  <section class="wrap two">
+    <div>
+      <h2 class="rv">{L('Tools, by what they are for', 'Công cụ, theo mục đích')}</h2>
+      <ul class="sk rv-s">
+        {skills.map(([k, v]) => <li><b>{k}</b><span>{v}</span></li>)}
+      </ul>
+    </div>
+    <div>
+      <h2 class="rv">{L('Quick facts', 'Thông tin nhanh')}</h2>
+      <dl class="facts rv-s">
+        {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+      </dl>
+      <a class="btn" href="/resume.pdf" target="_blank" rel="noopener">{L('Download résumé (PDF)', 'Tải CV (PDF)')}</a>
+    </div>
+  </section>
 </Layout>
 
 <style>
-  .about{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(40px,8vw,140px);padding-top:72px;align-items:start}
-  .story{font:500 clamp(22px,2.2vw,30px)/1.5 var(--f-display);letter-spacing:-.02em;color:var(--fg-2)}
-  .facts{margin:0;border-top:1px solid var(--line)}
-  .facts div{display:flex;flex-direction:column;gap:2px;padding-block:18px;border-bottom:1px solid var(--line)}
+  .intro{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:center}
+  .photo{position:relative;aspect-ratio:4/5;border-radius:28px;overflow:hidden;background:var(--paper);box-shadow:var(--sh-2),inset 0 0 0 1px var(--line);transition:transform .4s var(--ease)}
+  .ph{position:absolute;inset:0;display:grid;place-items:center;font:700 clamp(56px,8vw,112px)/1 var(--f-display);letter-spacing:-.04em;color:var(--line-2);
+    background-image:radial-gradient(circle at 1px 1px,var(--line) 1px,transparent 0);background-size:18px 18px}
+  .photo figcaption{position:absolute;left:16px;bottom:16px;font-size:13px;padding:6px 12px;border-radius:999px;background:var(--card);color:var(--muted);box-shadow:var(--sh-1)}
+  .hb{list-style:none;margin:48px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .hb li{display:flex;flex-direction:column;gap:10px;padding:30px 26px;border-radius:var(--r);background:var(--card);box-shadow:var(--sh-1)}
+  .hb span{font-size:14px;color:var(--dim)}
+  .hb h3{font-size:clamp(21px,1.9vw,26px)}
+  .hb p{color:var(--ink-2);font-size:16px}
+  .two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(40px,6vw,96px);align-items:start}
+  .two h2{font-size:clamp(24px,2.4vw,32px);margin-bottom:20px}
+  .sk{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+  .sk li{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;padding-block:18px;border-bottom:1px solid var(--line);transition:padding .4s var(--ease)}
+  .sk li:hover{padding-left:8px}
+  .sk b{font-weight:600}
+  .sk span{color:var(--ink-2);font-size:15.5px}
+  .facts{border-top:1px solid var(--line);margin-bottom:28px}
+  .facts div{display:flex;flex-direction:column;gap:2px;padding-block:16px;border-bottom:1px solid var(--line)}
   .facts dt{font-size:14px;color:var(--muted)}
-  .facts dd{margin:0}
-  @media (max-width:860px){ .about{grid-template-columns:minmax(0,1fr)} }
+  @media (max-width:900px){ .intro,.two{grid-template-columns:minmax(0,1fr)} .photo{max-width:360px} .hb{grid-template-columns:minmax(0,1fr)} }
+  @media (max-width:560px){ .sk li{grid-template-columns:minmax(0,1fr);gap:2px} }
 </style>

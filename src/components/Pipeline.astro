@@ -1,0 +1,51 @@
+---
+// Animated diagram of the FDA Plus invoice journey (internal system: no screenshots allowed).
+// Pure CSS: a token runs along the track and each stage lights up as it passes.
+import { type Lang, t } from '../lib/i18n';
+interface Props { lang: Lang; compact?: boolean }
+const { lang, compact } = Astro.props;
+const L = t(lang);
+const steps = [
+  ['Email', L('XML / PDF arrives', 'XML / PDF gửi tới')],
+  [L('Read', 'Đọc'), L('Recognise fields', 'Nhận dạng dữ liệu')],
+  [L('Verify', 'Tra thuế'), L('Tax authority', 'Cơ quan thuế')],
+  [L('Match', 'Đối soát'), 'PO · GRN · ' + L('invoice', 'hoá đơn')],
+  ['SAP', L('Posted', 'Hạch toán')],
+];
+---
+<div class:list={['pipe', { compact }]} role="img" aria-label={L('Invoice journey: email, recognise, verify with the tax authority, match, post to SAP', 'Hành trình hoá đơn: email, nhận dạng, tra cơ quan thuế, đối soát, hạch toán SAP')}>
+  <div class="pipe-head" aria-hidden="true">
+    <span class="live"><i></i>{L('Running', 'Đang chạy')}</span>
+    <span class="muted">~30 microservices</span>
+  </div>
+  <ol class="track" aria-hidden="true">
+    {steps.map(([k, d], i) => (
+      <li style={`--n:${i}`}><b>{k}</b><span>{d}</span></li>
+    ))}
+    <span class="token"></span>
+  </ol>
+  <div class="pipe-foot" aria-hidden="true">
+    <span>MongoDB</span><span>OpenShift</span><span>Keycloak</span><span>PGP / JWE</span>
+  </div>
+</div>
+
+<style>
+  .pipe{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:28px;height:100%;padding:clamp(20px,3vw,36px);border-radius:var(--r);background:var(--band);color:var(--band-fg);overflow:hidden;
+    background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.07) 1px,transparent 0);background-size:22px 22px}
+  .pipe-head{display:flex;justify-content:space-between;font-size:13px;color:var(--band-muted)}
+  .live{display:inline-flex;align-items:center;gap:8px;color:var(--band-fg);font-weight:500}
+  .live i{width:8px;height:8px;border-radius:50%;background:#4ADE80;box-shadow:0 0 0 0 rgba(74,222,128,.6);animation:ping 2s infinite}
+  @keyframes ping{70%{box-shadow:0 0 0 8px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+  .track{--dur:6s;position:relative;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+  .track::before{content:"";position:absolute;left:8%;right:8%;top:22px;height:2px;background:repeating-linear-gradient(90deg,var(--band-line) 0 6px,transparent 6px 12px)}
+  .track li{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
+  .track b{position:relative;z-index:1;display:grid;place-items:center;min-width:44px;height:44px;padding-inline:12px;border-radius:14px;background:var(--band-2);box-shadow:inset 0 0 0 1px var(--band-line);font:600 14px/1 var(--f-display);animation:lit var(--dur) infinite;animation-delay:calc(var(--n) * var(--dur) / 5)}
+  .track span{font-size:12.5px;line-height:1.4;color:var(--band-muted)}
+  @keyframes lit{0%,4%{background:var(--band-fg);color:var(--band);transform:translateY(-3px)}18%,100%{background:var(--band-2);color:var(--band-fg);transform:none}}
+  .token{position:absolute;top:17px;left:8%;width:12px;height:12px;border-radius:50%;background:#4ADE80;box-shadow:0 0 16px #4ADE80;animation:run var(--dur) linear infinite}
+  @keyframes run{from{left:8%}to{left:92%}}
+  .pipe-foot{display:flex;flex-wrap:wrap;gap:6px}
+  .pipe-foot span{font-size:12.5px;padding:6px 10px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--band-line);color:var(--band-muted)}
+  .compact .track span{display:none}
+  @media (max-width:560px){ .track span{display:none} .track b{min-width:0;padding-inline:8px;font-size:12.5px} }
+</style>

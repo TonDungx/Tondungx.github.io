@@ -1,0 +1,45 @@
+---
+// The picture for a project: browser window (web), phone fan (app), or the pipeline diagram (internal system).
+import { Image } from 'astro:assets';
+import Pipeline from './Pipeline.astro';
+import { type Project, host } from '../data/projects';
+import { type Lang, t } from '../lib/i18n';
+interface Props { p: Project; lang: Lang; pan?: boolean; eager?: boolean }
+const { p, lang, pan = false, eager = false } = Astro.props;
+const L = t(lang);
+const loading = eager ? 'eager' : 'lazy';
+const img = pan ? p.shot : (p.cover ?? p.shot);
+---
+{!p.shot && !p.app ? (
+  <div class="vis"><Pipeline lang={lang} /></div>
+) : p.app ? (
+  <div class="vis fan">
+    {[p.extra?.[0], p.phone, p.extra?.[1]].filter(Boolean).map((im, i) => (
+      <div class:list={['scr', `f${i}`]}><Image src={im!} alt={i === 1 ? L(p.name) : ''} widths={[360, 540]} sizes="(max-width: 860px) 40vw, 260px" loading={loading} /></div>
+    ))}
+  </div>
+) : (
+  <div class="vis">
+    <div class="frame">
+      <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>{p.url ? host(p.url) : L(p.name)}</span></div>
+      <div class:list={['frame-view', { pan }]} tabindex={pan ? 0 : undefined}>
+        <Image src={img!} alt={L(p.name)} widths={pan ? [900, 1440] : [720, 1200]} sizes="(max-width: 860px) 100vw, 60vw" loading={loading} />
+        {pan && <span class="frame-hint">{L('Hover to scroll the page', 'Rê chuột để xem cả trang')}</span>}
+      </div>
+    </div>
+  </div>
+)}
+
+<style>
+  .vis{height:100%}
+  .vis :global(.pipe){min-height:100%}
+  .fan{position:relative;display:flex;justify-content:center;align-items:center;min-height:clamp(320px,36vw,520px);padding:clamp(20px,3vw,40px);border-radius:var(--r);background:#24366F}
+  .fan .scr{position:absolute;width:min(32%,220px);aspect-ratio:9/16;border-radius:18px;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.55);transition:transform .8s var(--spring)}
+  .fan .scr img{width:100%;height:100%;object-fit:cover}
+  .fan .f0{transform:translateX(-62%) rotate(-9deg) scale(.86);opacity:.95}
+  .fan .f2{transform:translateX(62%) rotate(9deg) scale(.86);opacity:.95}
+  .fan .f1{position:relative;z-index:1}
+  :global(.card:hover) .fan .f0,.fan:hover .f0{transform:translateX(-82%) rotate(-13deg) scale(.86)}
+  :global(.card:hover) .fan .f2,.fan:hover .f2{transform:translateX(82%) rotate(13deg) scale(.86)}
+  :global(.card:hover) .fan .f1,.fan:hover .f1{transform:translateY(-8px)}
+</style>
