@@ -87,7 +87,7 @@ const tools = ['Python', 'FastAPI', 'Flask', 'MongoDB', 'PostgreSQL', 'React', '
           <p class="eyebrow">{L('Selected work', 'Dự án tiêu biểu')}</p>
           <h2 class="reel-title" data-words>{L('What I built, and the problem behind each one.', 'Tôi đã làm gì, và mỗi dự án giải quyết vấn đề gì.')}</h2>
         </div>
-        <span class="num reel-count" aria-hidden="true"><b data-idx>01</b> / {String(projects.length).padStart(2, '0')}</span>
+        <span class="num reel-count" aria-hidden="true"><b data-idx>01</b> / {String(projects.length).padStart(2, '0')}<span class="swipe">{L('Swipe', 'Vuốt ngang')} →</span></span>
       </div>
       <div class="track" data-track>
         {projects.map((p, i) => (
@@ -225,7 +225,7 @@ const tools = ['Python', 'FastAPI', 'Flask', 'MongoDB', 'PostgreSQL', 'React', '
       const ctx = cv.getContext('2d')!;
       type P = { x: number; y: number; hx: number; hy: number; vx: number; vy: number };
       let pts: P[] = [], W = 0, H = 0, dpr = 1, seen = true;
-      const m = { x: -9999, y: -9999 };
+      const m = { x: -9999, y: -9999, r: 120, f: 6 };   // pointer: radius and push
       const build = async () => {
         await document.fonts.load('800 100px "Inter Tight"');
         if (!cv.isConnected || !cv.clientWidth || !cv.clientHeight) return;   // left the page, or not laid out yet
@@ -236,9 +236,14 @@ const tools = ['Python', 'FastAPI', 'Flask', 'MongoDB', 'PostgreSQL', 'React', '
         o.fillStyle = '#fff'; o.textAlign = 'center'; o.textBaseline = 'middle';
         o.font = '800 100px "Inter Tight"';
         const narrow = W < 700, word = narrow ? ['Tôn', 'Dũng'] : ['Tôn Dũng'];
-        const size = Math.min(100 * W * .9 / Math.max(...word.map(w => o.measureText(w).width)), H / (narrow ? 4.2 : 2.6));
+        // free band: below the eyebrow, above the headline block
+        const cr = cv.getBoundingClientRect(), stage = cv.parentElement!;
+        const top = stage.querySelector('.eyebrow')!.getBoundingClientRect().bottom - cr.top + 16;
+        const bot = stage.querySelector('.s-bot')!.getBoundingClientRect().top - cr.top - 16;
+        const band = Math.max(bot - top, H * .3);
+        const size = Math.min(100 * W * .9 / Math.max(...word.map(w => o.measureText(w).width)), band / (word.length * 1.12));
         o.font = `800 ${size}px "Inter Tight"`;
-        word.forEach((w, i) => o.fillText(w, W / 2, H * (narrow ? .36 : .38) + (i - (word.length - 1) / 2) * size * 1.05));
+        word.forEach((w, i) => o.fillText(w, W / 2, top + band / 2 + (i - (word.length - 1) / 2) * size * 1.08));
         const data = o.getImageData(0, 0, W, H).data, step = Math.max(3, Math.round(size / (narrow ? 30 : 42)));
         const old = pts; pts = [];
         for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) if (data[(y * W + x) * 4 + 3] > 128) {
@@ -250,12 +255,13 @@ const tools = ['Python', 'FastAPI', 'Flask', 'MongoDB', 'PostgreSQL', 'React', '
       const draw = () => {
         if (!alive(cv)) return;
         const go = root.classList.contains('ready');
+        ghost(performance.now());
         if (seen && (go || !started)) {
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
           for (const p of pts) {
             if (go) {
               const dx = p.x - m.x, dy = p.y - m.y, d2 = dx * dx + dy * dy;
-              if (d2 < 14400) { const d = Math.sqrt(d2) || 1, f = (120 - d) / 120 * 6; p.vx += dx / d * f; p.vy += dy / d * f; }
+              if (d2 < m.r * m.r) { const d = Math.sqrt(d2) || 1, f = (m.r - d) / m.r * m.f; p.vx += dx / d * f; p.vy += dy / d * f; }
               p.vx += (p.hx - p.x) * .045; p.vy += (p.hy - p.y) * .045; p.vx *= .84; p.vy *= .84; p.x += p.vx; p.y += p.vy;
             }
             const sp = Math.min(Math.hypot(p.vx, p.vy), 8);
@@ -266,8 +272,20 @@ const tools = ['Python', 'FastAPI', 'Flask', 'MongoDB', 'PostgreSQL', 'React', '
         }
         requestAnimationFrame(draw);
       };
-      cv.parentElement!.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); m.x = e.clientX - r.left; m.y = e.clientY - r.top; });
+      cv.parentElement!.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); m.x = e.clientX - r.left; m.y = e.clientY - r.top; m.r = 120; m.f = 6; });
       cv.parentElement!.addEventListener('pointerleave', () => { m.x = m.y = -9999; });
+      const coarse = matchMedia('(pointer: coarse)').matches;
+      let touched = 0;
+      const onTouch = (e: TouchEvent) => { const t = e.touches[0], r = cv.getBoundingClientRect(); if (t) { m.x = t.clientX - r.left; m.y = t.clientY - r.top; m.r = 90; m.f = 5; touched = performance.now(); } };
+      cv.parentElement!.addEventListener('touchstart', onTouch, { passive: true });
+      cv.parentElement!.addEventListener('touchmove', onTouch, { passive: true });
+      cv.parentElement!.addEventListener('touchend', () => { setTimeout(() => { m.x = m.y = -9999; }, 250); }, { passive: true });
+      const ghost = (t: number) => {
+        if (!coarse || performance.now() - touched < 2500 || !pts.length) return;
+        const ys = pts[0].hy, ye = pts[pts.length - 1].hy;
+        m.r = 34; m.f = 2.2;   // a soft ripple, not a blast
+        m.x = W / 2 + Math.sin(t / 1700) * W * .42; m.y = (ys + ye) / 2 + Math.sin(t / 1100) * Math.max(40, (ye - ys) / 2);
+      };
       new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(cv);
       build().then(draw);
       let rt = 0; new ResizeObserver(() => { clearTimeout(rt); rt = window.setTimeout(build, 200); }).observe(cv);
@@ -290,9 +308,9 @@ const tools = ['Python', 'FastAPI', 'Flask', 'MongoDB', 'PostgreSQL', 'React', '
         if (!alive(iris)) return;
         const r = iris.getBoundingClientRect(), p = clamp(-r.top / (r.height - innerHeight));
         if (r.top < innerHeight && r.bottom > 0) {
-          disc.style.clipPath = `circle(${3 + p * 150}vmax at 50% 50%)`;
+          disc.style.clipPath = `circle(${(wide.matches ? 3 : 10) + p * 150}vmax at 50% 50%)`;
           disc.style.setProperty('--p', String(p));
-          iris.toggleAttribute('data-dark', p < .45);   // nav turns dark-on-light once the circle covers it
+          iris.toggleAttribute('data-dark', p < (wide.matches ? .45 : .12));   // nav turns dark-on-light once the circle covers it
           if (!counted && p > .35) { counted = true; iris.querySelectorAll<HTMLElement>('[data-n]').forEach(countUp); }
         }
         requestAnimationFrame(tick);
@@ -311,6 +329,11 @@ const tools = ['Python', 'FastAPI', 'Flask', 'MongoDB', 'PostgreSQL', 'React', '
       const travel = () => track.scrollWidth - innerWidth;
       const size = () => { reel.style.height = wide.matches ? `${travel() + innerHeight}px` : ''; };
       size(); addEventListener('resize', size); wide.addEventListener('change', size);
+      track.addEventListener('scroll', () => {
+        if (wide.matches) return;
+        const i = Math.round(track.scrollLeft / (panels[0].offsetWidth + parseFloat(getComputedStyle(track).columnGap || '0')));
+        idx.textContent = String(Math.min(i + 1, panels.length - 1)).padStart(2, '0');
+      }, { passive: true });
       // keyboard: tabbing to a panel scrolls the page to the spot that shows it
       track.addEventListener('focusin', e => {
         if (!wide.matches) return;
@@ -448,6 +471,7 @@ const tools = ['Python', 'FastAPI', 'Flask', 'MongoDB', 'PostgreSQL', 'React', '
   .reel-title{font-size:clamp(26px,2.8vw,44px);font-weight:700;letter-spacing:-.03em;margin-top:10px;max-width:20em}
   .reel-count{font:500 18px/1 var(--f-text);color:var(--band-muted);white-space:nowrap}
   .reel-count b{color:var(--band-fg)}
+  .swipe{display:none}
   .track{display:flex;gap:clamp(24px,3vw,48px);width:max-content;padding-inline:var(--gutter) 12vw;will-change:transform}
   .panel{width:min(80vw,1240px);display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,3vw,48px);align-items:center}
   .p-vis{display:grid;text-decoration:none;height:min(56vh,560px);clip-path:inset(calc((1 - var(--o,1)) * 12%) calc((1 - var(--o,1)) * 8%) round 18px)}
@@ -567,6 +591,14 @@ const tools = ['Python', 'FastAPI', 'Flask', 'MongoDB', 'PostgreSQL', 'React', '
   }
   @media (max-width:900px){
     .s-bot{grid-template-columns:minmax(0,1fr)}
+    .iris{height:150vh}
+    .reel-head{align-items:flex-start;flex-direction:column;gap:12px}
+    .reel-count{display:flex;align-items:center;gap:14px}
+    .swipe{display:inline-flex;font-size:14px;padding:6px 12px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--band-line);animation:nudge 1.6s var(--ease) infinite}
+    @keyframes nudge{50%{transform:translateX(6px)}}
+    .p-par div:not(:last-child){display:none}   /* full story is in the case study */
+    .p-par{margin-top:0}
+    .what-list .m{text-align:left}
     .stats{grid-template-columns:repeat(2,minmax(0,1fr))} .stats > div + div:nth-child(3){padding-left:0;border-left:0}
     .demos{grid-template-columns:minmax(0,1fr)}
     /* reel: no pinning; a native sideways scroller with snap */
@@ -585,7 +617,11 @@ const tools = ['Python', 'FastAPI', 'Flask', 'MongoDB', 'PostgreSQL', 'React', '
     .lane :global(.dot.stop){animation-name:flowY}
     @keyframes flowY{from{top:0}to{top:calc(100% - 12px)}}
     .queue{grid-column:1;grid-row:auto}
-    .path{grid-template-columns:minmax(0,1fr)}
+    /* timeline runs down the left edge */
+    .path{grid-template-columns:minmax(0,1fr);margin-top:40px}
+    .path::before{display:block;left:7px;right:auto;top:8px;bottom:8px;width:2px;height:auto}
+    .path li{padding:0 0 30px 40px}
+    .path li::before{top:2px}
     .p-par div{grid-template-columns:minmax(0,1fr);gap:2px}
     .what-list li{grid-template-columns:minmax(0,1fr);padding-inline:4px} .what-list p,.what-list .m{grid-column:auto} .what-list .m{white-space:normal}
   }
