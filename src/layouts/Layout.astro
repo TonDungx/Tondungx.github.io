@@ -49,7 +49,7 @@ const email = 'dungduongton@gmail.com';
 <body>
   <div class="loader" data-loader aria-hidden="true"><b class="num" data-pct>0</b><span>Dương Tôn Dũng · Full-Stack Developer</span></div>
   <div class="cur" data-cur aria-hidden="true" transition:persist><span data-cur-label></span></div>
-  <a class="skip" href="#main">{L('Skip to content', 'Bỏ qua menu')}</a>
+  <a class="skip" href="#main">{L('Skip to content', 'Chuyển đến nội dung chính')}</a>
   <header class="nav">
     <div class="wrap nav-in">
       <a class="brand" href={href(lang, '/')}>
@@ -91,9 +91,9 @@ const email = 'dungduongton@gmail.com';
   <section id="contact" class="band contact" aria-labelledby="contact-h" data-dark>
     <div class="wrap">
       <p class="eyebrow">{L('Contact', 'Liên hệ')}</p>
-      <h2 id="contact-h" data-words>{L('Have a system that has to work, or a site that has to sell? Let’s talk.', 'Bạn cần một hệ thống phải chạy đúng, hay một website phải bán được hàng? Nói chuyện nhé.')}</h2>
+      <h2 id="contact-h" data-words>{L('Have a system that has to work, or a site that has to sell? Let’s talk.', 'Bạn cần một hệ thống chạy ổn định, hay một website giúp bán hàng tốt hơn? Cùng trao đổi nhé.')}</h2>
       <div class="mail rv">
-        <a id="email" href={`mailto:${email}`} data-cursor={L('Write', 'Viết')}>{email}</a>
+        <a id="email" href={`mailto:${email}`} data-cursor={L('Write', 'Gửi thư')}>{email}</a>
         <button class="btn copy" type="button" data-copy={email} data-select="email" data-mag>
           <Icon name="copy" class="idle" /><span class="idle">{L('Copy email', 'Sao chép email')}</span>
           <Icon name="check" class="ok" /><span class="ok">{L('Copied', 'Đã sao chép')}</span>

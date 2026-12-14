@@ -7,9 +7,9 @@ const lang = langOf(Astro.params.locale);
 const L = t(lang);
 
 const habits = [
-  [L('Read the logs before guessing', 'Đọc log trước khi đoán'), L('Production issues get solved with logs, monitoring and data checks, not hunches.', 'Lỗi trên production được giải bằng log, số liệu giám sát và kiểm tra dữ liệu, không bằng cảm tính.')],
-  [L('Plan for the bad day', 'Tính trước ngày xấu'), L('Timeouts, retries and circuit breakers go in before the outside service fails, not after.', 'Timeout, thử lại, circuit breaker được thêm trước khi dịch vụ bên ngoài sập, không phải sau.')],
-  [L('Make it undoable', 'Làm sao để quay lại được'), L('Deletes go to a bin, answers save on click, deploys are one command. Mistakes should be cheap.', 'Xoá thì vào thùng rác, đáp án lưu ngay khi chọn, triển khai bằng một lệnh. Sai thì phải sửa được rẻ.')],
+  [L('Read the logs before guessing', 'Xem log trước, đoán sau'), L('Production issues get solved with logs, monitoring and data checks, not hunches.', 'Lỗi trên production được xử lý dựa vào log, số liệu giám sát và dữ liệu thật, không dựa vào cảm tính.')],
+  [L('Plan for the bad day', 'Lường trước lúc trục trặc'), L('Timeouts, retries and circuit breakers go in before the outside service fails, not after.', 'Timeout, retry và circuit breaker được chuẩn bị từ trước, không đợi đến lúc dịch vụ bên ngoài sập mới thêm vào.')],
+  [L('Make it undoable', 'Luôn chừa đường lùi'), L('Deletes go to a bin, answers save on click, deploys are one command. Mistakes should be cheap.', 'Xoá thì vào thùng rác, đáp án lưu ngay khi chọn, triển khai chỉ bằng một lệnh. Có sai thì cũng sửa lại dễ dàng.')],
 ];
 const skills = [
   [L('Backend and APIs', 'Backend và API'), 'Python, FastAPI, Flask, Node.js, C# · REST, microservices'],
@@ -20,18 +20,18 @@ const skills = [
   [L('Shipping it', 'Triển khai'), 'Docker, OpenShift, Jenkins, GitHub Actions, Nginx, Caddy, Grafana'],
 ];
 const facts = [
-  [L('Based in', 'Nơi ở'), L('Hanoi, Vietnam', 'Hà Nội, Việt Nam')],
+  [L('Based in', 'Nơi sống'), L('Hanoi, Vietnam', 'Hà Nội, Việt Nam')],
   [L('Education', 'Học vấn'), L('VNU International School, 2021–2025, GPA 3.33/4', 'Trường Quốc tế ĐHQGHN, 2021–2025, GPA 3.33/4')],
   [L('Award', 'Giải thưởng'), L('Third Prize, iCode 2024 (C/C++)', 'Giải Ba, iCode 2024 (C/C++)')],
   [L('Languages', 'Ngôn ngữ'), L('Vietnamese, English B2 (Aptis)', 'Tiếng Việt, tiếng Anh B2 (Aptis)')],
 ];
 ---
-<Layout lang={lang} title={L('About', 'Giới thiệu')} description={L('Dương Tôn Dũng, full-stack developer at FPT IS in Hanoi: how I work, the backend, integration and front-end skills I use, and my background.', 'Dương Tôn Dũng, full-stack developer tại FPT IS, Hà Nội: cách tôi làm việc, kỹ năng backend, tích hợp, giao diện, và quá trình học tập.')}>
+<Layout lang={lang} title={L('About', 'Giới thiệu')} description={L('Dương Tôn Dũng, full-stack developer at FPT IS in Hanoi: how I work, the backend, integration and front-end skills I use, and my background.', 'Dương Tôn Dũng, full-stack developer tại FPT IS, Hà Nội: cách tôi làm việc, các kỹ năng backend, tích hợp, giao diện và quá trình học tập.')}>
   <header class="wrap page-head">
     <div>
       <p class="eyebrow">{L('About', 'Giới thiệu')}</p>
-      <h1>{L('I like systems that are quiet in production.', 'Tôi thích những hệ thống êm ả khi chạy thật.')}</h1>
-      <p class="lead">{L('I started with C/C++ contests at university, then moved into the plumbing of finance, where invoices must reconcile to the last đồng. Today I split my time between an enterprise platform at FPT IS and products I build end to end on my own.', 'Tôi bắt đầu từ các cuộc thi C/C++ thời đại học, rồi đi vào phần “đường ống” của tài chính, nơi hoá đơn phải khớp đến từng đồng. Giờ tôi chia thời gian giữa một nền tảng doanh nghiệp ở FPT IS và các sản phẩm tự làm từ đầu đến cuối.')}</p>
+      <h1>{L('I like systems that are quiet in production.', 'Tôi thích những hệ thống chạy êm đến mức chẳng ai phải để ý.')}</h1>
+      <p class="lead">{L('I started with C/C++ contests at university, then moved into the plumbing of finance, where invoices must reconcile to the last đồng. Today I split my time between an enterprise platform at FPT IS and products I build end to end on my own.', 'Tôi bắt đầu từ các cuộc thi C/C++ thời sinh viên, rồi đến với mảng hệ thống tài chính, nơi hoá đơn phải khớp đến từng đồng. Hiện tôi vừa làm cho một nền tảng doanh nghiệp ở FPT IS, vừa tự xây những sản phẩm của riêng mình từ đầu đến cuối.')}</p>
     </div>
   </header>
 
@@ -44,7 +44,7 @@ const facts = [
 
   <section class="wrap two">
     <div>
-      <h2 class="rv">{L('Tools, by what they are for', 'Công cụ, theo mục đích')}</h2>
+      <h2 class="rv">{L('Tools, by what they are for', 'Công cụ, chia theo mục đích')}</h2>
       <ul class="sk rv-s">
         {skills.map(([k, v]) => <li><b>{k}</b><span>{v}</span></li>)}
       </ul>

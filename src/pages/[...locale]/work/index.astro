@@ -15,11 +15,11 @@ const filters = [
   ['own', L('My products', 'Sản phẩm riêng'), projects.filter(p => group(p.slug) === 'own').length],
 ] as const;
 ---
-<Layout lang={lang} title={L('Work', 'Dự án')} description={L('Every project with the problem it solved: enterprise systems at FPT IS, client websites and my own apps.', 'Toàn bộ dự án kèm vấn đề mỗi dự án giải quyết: hệ thống doanh nghiệp ở FPT IS, website cho khách và app của riêng tôi.')}>
+<Layout lang={lang} title={L('Work', 'Dự án')} description={L('Every project with the problem it solved: enterprise systems at FPT IS, client websites and my own apps.', 'Toàn bộ dự án và vấn đề mà mỗi dự án giải quyết: hệ thống doanh nghiệp tại FPT IS, website cho khách hàng và app của riêng tôi.')}>
   <header class="wrap page-head">
     <p class="eyebrow">{L('Work', 'Dự án')}</p>
-    <h1>{L('Seven products. Each one solves a real problem.', 'Bảy sản phẩm. Mỗi cái giải một bài toán thật.')}</h1>
-    <p class="lead">{L('Open any project to see the problem, what I did and what changed.', 'Mở từng dự án để xem vấn đề, cách tôi làm và kết quả.')}</p>
+    <h1>{L('Seven products. Each one solves a real problem.', 'Bảy sản phẩm, mỗi sản phẩm giải một bài toán thật.')}</h1>
+    <p class="lead">{L('Open any project to see the problem, what I did and what changed.', 'Mở từng dự án để xem vấn đề đặt ra, cách tôi giải quyết và kết quả.')}</p>
   </header>
 
   <section class="wrap">
@@ -51,7 +51,7 @@ const filters = [
     </div>
 
     <div class="arch">
-      <h2 class="rv">{L('Smaller tools', 'Công cụ nhỏ hơn')}</h2>
+      <h2 class="rv">{L('Smaller tools', 'Các công cụ nhỏ')}</h2>
       <ul class="rows rv-s">
         {archive.map(a => (
           <li><b>{L(a.name)}</b><span class="what">{L(a.what)}</span><span class="stack">{a.stack}</span><span class="note">{L(a.note)}</span></li>
