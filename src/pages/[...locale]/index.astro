@@ -15,7 +15,7 @@ const heads = [L('Problem', 'Vấn đề'), L('What I did', 'Giải pháp'), L('
 const what = [
   [L('Enterprise systems', 'Hệ thống doanh nghiệp'), L('Python backend for invoice processing at FPT IS: email intake, XML/PDF recognition, tax checks, matching, SAP.', 'Backend Python xử lý hoá đơn tại FPT IS: nhận email, đọc XML/PDF, kiểm tra với cơ quan thuế, đối soát rồi chuyển sang SAP.'), L('2 years, in production', '2 năm, đang vận hành')],
   [L('Websites for small businesses', 'Website cho doanh nghiệp nhỏ'), L('Online stores, an academy site, an exam portal. I take the brief, build it, deploy it and keep it running.', 'Cửa hàng online, website học viện, cổng thi trực tuyến. Tôi nhận yêu cầu, xây dựng, triển khai và bảo trì lâu dài.'), L('4 client projects', '4 dự án cho khách')],
-  [L('My own products', 'Sản phẩm của riêng tôi'), L('Kipi on Android and CleanDrive on Windows: designed, built, packaged and released by me.', 'Kipi trên Android và CleanDrive trên Windows: tôi tự thiết kế, lập trình, đóng gói và phát hành.'), L('2 apps shipped', '2 app đã phát hành')],
+  [L('My own products', 'Sản phẩm riêng'), L('Kipi on Android and CleanDrive on Windows: designed, built, packaged and released by me.', 'Kipi trên Android và CleanDrive trên Windows: tôi tự thiết kế, lập trình, đóng gói và phát hành.'), L('2 apps shipped', '2 app đã phát hành')],
 ];
 
 const path = [
@@ -71,7 +71,7 @@ const tools = ['Python', 'FastAPI', 'Flask', 'MongoDB', 'PostgreSQL', 'React', '
   <!-- 3 · What I do -->
   <section class="wrap sec what">
     <p class="eyebrow">{L('What I do', 'Tôi làm gì')}</p>
-    <h2 class="sec-title">{L('Three kinds of work, one habit: ship it and keep it running.', 'Ba mảng việc, chung một nguyên tắc: làm đến nơi, đưa vào dùng thật, và giữ cho nó chạy ổn định.')}</h2>
+    <h2 class="sec-title">{L('Three kinds of work, one habit: ship it and keep it running.', 'Ba mảng việc, một nguyên tắc: làm tới nơi, chạy ổn định.')}</h2>
     <ol class="what-list rv-s">
       {what.map(([h, d, m], i) => (
         <li><span class="n num">0{i + 1}</span><h3>{h}</h3><p>{d}</p><span class="m">{m}</span></li>
@@ -85,7 +85,7 @@ const tools = ['Python', 'FastAPI', 'Flask', 'MongoDB', 'PostgreSQL', 'React', '
       <div class="wrap reel-head">
         <div>
           <p class="eyebrow">{L('Selected work', 'Dự án tiêu biểu')}</p>
-          <h2 class="reel-title" data-words>{L('What I built, and the problem behind each one.', 'Những gì tôi đã làm, và vấn đề mà mỗi dự án giải quyết.')}</h2>
+          <h2 class="reel-title" data-words>{L('What I built, and the problem behind each one.', 'Mỗi dự án, một vấn đề được giải quyết.')}</h2>
         </div>
         <span class="num reel-count" aria-hidden="true"><b data-idx>01</b> / {String(projects.length).padStart(2, '0')}<span class="swipe">{L('Swipe', 'Vuốt ngang')} →</span></span>
       </div>
@@ -127,7 +127,7 @@ const tools = ['Python', 'FastAPI', 'Flask', 'MongoDB', 'PostgreSQL', 'React', '
   <section class="band sec how" aria-labelledby="how-h" data-dark>
     <div class="wrap">
       <p class="eyebrow">{L('How I solve problems', 'Cách tôi giải quyết vấn đề')}</p>
-      <h2 id="how-h" class="sec-title">{L('Three real problems. Try them yourself.', 'Ba tình huống có thật. Bạn bấm thử nhé.')}</h2>
+      <h2 id="how-h" class="sec-title">{L('Three real problems. Try them yourself.', 'Ba tình huống thật. Bấm thử nhé.')}</h2>
 
       <div class="demos">
         <!-- A: circuit breaker -->
@@ -189,7 +189,7 @@ const tools = ['Python', 'FastAPI', 'Flask', 'MongoDB', 'PostgreSQL', 'React', '
   <!-- 6 · Path -->
   <section class="wrap sec">
     <p class="eyebrow">{L('My path', 'Hành trình')}</p>
-    <h2 class="sec-title">{L('From programming contests to systems people rely on.', 'Từ những cuộc thi lập trình đến các hệ thống mà người khác tin dùng.')}</h2>
+    <h2 class="sec-title">{L('From programming contests to systems people rely on.', 'Từ các cuộc thi lập trình đến hệ thống được tin dùng.')}</h2>
     <ol class="path rv-s">
       {path.map(([y, h, d]) => <li><span class="num">{y}</span><b>{h}</b><p>{d}</p></li>)}
     </ol>
