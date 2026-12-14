@@ -1,0 +1,85 @@
+---
+// Shell for the redesign direction samples (/lab/*). Branch-only, not linked from the site.
+import '../../styles/global.css';
+interface Props { title: string; code: string; dark?: boolean }
+const { title, code, dark } = Astro.props;
+const dirs = [['a', 'A · Wall'], ['b', 'B · Ink stage'], ['c', 'C · Deck']];
+---
+<!doctype html>
+<html lang="en" class:list={{ dark }}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>{title} · Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" />
+</head>
+<body>
+  <div class="loader" data-loader aria-hidden="true"><span class="num" data-pct>0</span><span class="l-name">Dương Tôn Dũng</span></div>
+  <div class="cur" data-cur aria-hidden="true"><span data-cur-label></span></div>
+  <nav class="lab-bar" aria-label="Directions">
+    <span>Lab</span>
+    {dirs.map(([k, l]) => <a href={`/lab/${k}/`} aria-current={k === code ? 'page' : undefined}>{l}</a>)}
+  </nav>
+  <main><slot /></main>
+</body>
+</html>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = document.documentElement;
+
+  // preloader: counts to 100 while images load (min 0.9s), then wipes up
+  const loader = document.querySelector<HTMLElement>('[data-loader]')!;
+  const pct = loader.querySelector<HTMLElement>('[data-pct]')!;
+  const imgs = [...document.images].filter(i => i.loading !== 'lazy');
+  let done = 0, shown = 0;
+  const t0 = performance.now();
+  imgs.forEach(i => (i.complete ? done++ : i.addEventListener('load', () => done++, { once: true }), i.addEventListener('error', () => done++, { once: true })));
+  const count = () => {
+    const target = Math.min((imgs.length ? done / imgs.length : 1) * 100, ((performance.now() - t0) / 900) * 100);
+    shown += (target - shown) * 0.18;
+    pct.textContent = String(Math.round(shown));
+    if (shown > 99.4) { pct.textContent = '100'; loader.classList.add('out'); root.classList.add('ready'); }
+    else requestAnimationFrame(count);
+  };
+  if (reduce) { loader.remove(); root.classList.add('ready'); } else requestAnimationFrame(count);
+
+  // cursor: lagging dot that grows into a label over [data-cursor]
+  const cur = document.querySelector<HTMLElement>('[data-cur]')!;
+  if (!reduce && matchMedia('(pointer: fine)').matches) {
+    const label = cur.querySelector<HTMLElement>('[data-cur-label]')!;
+    let x = innerWidth / 2, y = innerHeight / 2, cx = x, cy = y;
+    addEventListener('pointermove', e => { x = e.clientX; y = e.clientY; cur.classList.add('on'); });
+    document.addEventListener('pointerover', e => {
+      const t = (e.target as HTMLElement).closest<HTMLElement>('[data-cursor]');
+      cur.classList.toggle('big', !!t); label.textContent = t?.dataset.cursor ?? '';
+    });
+    const loop = () => { cx += (x - cx) * 0.2; cy += (y - cy) * 0.2; cur.style.translate = `${cx}px ${cy}px`; requestAnimationFrame(loop); };
+    loop();
+  } else cur.remove();
+</script>
+
+<style is:global>
+  .loader{position:fixed;inset:0;z-index:100;background:var(--band);color:var(--band-fg);display:flex;align-items:flex-end;justify-content:space-between;padding:4vw;clip-path:inset(0 0 0 0);transition:clip-path 1s cubic-bezier(.77,0,.18,1)}
+  .loader.out{clip-path:inset(0 0 100% 0)}
+  .loader [data-pct]{font:700 clamp(80px,16vw,240px)/1 var(--f-display);letter-spacing:-.05em}
+  .l-name{font:500 18px/1.4 var(--f-text);color:var(--band-muted)}
+  .cur{position:fixed;left:0;top:0;z-index:90;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--ink);pointer-events:none;opacity:0;display:grid;place-items:center;transition:width .35s var(--ease),height .35s var(--ease),margin .35s var(--ease),opacity .3s,background .3s}
+  .cur.on{opacity:1}
+  .cur.big{width:96px;height:96px;margin:-48px 0 0 -48px;background:var(--accent)}
+  .cur span{font:600 14px/1 var(--f-text);color:#fff;opacity:0;transition:opacity .2s}
+  .cur.big span{opacity:1}
+  .dark .cur{background:#fff;mix-blend-mode:difference}
+  .dark .cur.big{mix-blend-mode:normal;background:var(--accent)}
+  @media (pointer:fine){ html:has(.cur.on) :is(body,a,button){cursor:none} }
+  .lab-bar{position:fixed;left:50%;bottom:20px;translate:-50% 0;z-index:80;display:flex;gap:4px;align-items:center;padding:6px;border-radius:999px;background:rgba(20,20,22,.86);backdrop-filter:blur(12px);color:#EDEBE6;font:500 13.5px/1 var(--f-text)}
+  .lab-bar span{padding:0 10px;color:#A3A2A8}
+  .lab-bar a{padding:10px 14px;border-radius:999px;text-decoration:none;white-space:nowrap}
+  @media (max-width:520px){ .lab-bar span{display:none} .lab-bar a{padding:10px 11px;font-size:12.5px} }
+  .lab-bar a[aria-current]{background:#EDEBE6;color:#141416}
+  /* entrance hooks: elements wait for the loader */
+  html:not(.ready) [data-in]{animation-play-state:paused!important}
+</style>

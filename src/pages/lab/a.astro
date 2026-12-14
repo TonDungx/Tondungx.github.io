@@ -1,0 +1,173 @@
+---
+import { Image } from 'astro:assets';
+import LabShell from '../../components/lab/LabShell.astro';
+import { work } from '../../components/lab/work';
+
+const name = 'Dương Tôn Dũng';
+// 4 columns of screenshots, each repeated so the vertical loop is seamless
+const cols = [0, 1, 2, 3].map(c => work.map((_, i) => work[(i + c * 2) % work.length]));
+const lead = 'Two years on the backend of FDA Plus, the invoice platform at FPT IS. After hours I build websites for small businesses and ship my own apps, from database to production.';
+---
+<LabShell title="A · Wall" code="a">
+  <!-- hero: tilted wall of real work, flattens and zooms in as you scroll -->
+  <section class="hero" data-hero>
+    <div class="stick">
+      <div class="wall" aria-hidden="true">
+        <div class="plane" data-plane>
+          {cols.map((col, c) => (
+            <div class="col" style={`--s:${38 + c * 6}s`}>
+              {[0, 1].map(() => col.map(w => <Image src={w.img} alt="" widths={[560]} sizes="28vw" loading="eager" />))}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="veil"></div>
+      <div class="title" data-title>
+        <p class="kicker" data-in>Full-stack developer · Hanoi</p>
+        <h1 aria-label={name}>
+          {name.split(' ').map((w, wi) => (
+            <span class="w" aria-hidden="true">{[...w].map((ch, ci) => <span class="ch" data-in style={`--i:${wi * 5 + ci}`}>{ch}</span>)}</span>
+          ))}
+        </h1>
+        <p class="sub" data-in>I build software that takes manual work away.</p>
+        <p class="hint" data-in>Scroll</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- work: pinned horizontal reel -->
+  <section class="reel" data-reel style={`--n:${work.length}`}>
+    <div class="stick">
+      <div class="reel-head"><h2>Selected work</h2><span class="num"><b data-idx>01</b> / {String(work.length).padStart(2, '0')}</span></div>
+      <div class="track" data-track>
+        {work.map((w, i) => (
+          <a class="panel" href={`/work/${w.slug}/`} data-cursor="View" data-panel>
+            <div class="shot"><Image src={w.img} alt={w.name} widths={[900, 1400]} sizes="62vw" /></div>
+            <div class="meta"><span class="num">{String(i + 1).padStart(2, '0')}</span><h3>{w.name}</h3><span>{w.kind} · {w.year}</span></div>
+          </a>
+        ))}
+      </div>
+      <div class="bar"><i data-bar></i></div>
+    </div>
+  </section>
+
+  <!-- statement: words fill in as you scroll -->
+  <section class="say" data-say>
+    <p>{lead.split(' ').map(w => <span>{w} </span>)}</p>
+  </section>
+
+  <section class="end">
+    <h2>Let’s build<br />something useful.</h2>
+    <a class="mag" href="mailto:dungduongton@gmail.com" data-mag data-cursor="Write">dungduongton@gmail.com</a>
+  </section>
+</LabShell>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const prog = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return clamp(-r.top / (r.height - innerHeight)); };
+
+  const hero = document.querySelector<HTMLElement>('[data-hero]')!;
+  const plane = document.querySelector<HTMLElement>('[data-plane]')!;
+  const title = document.querySelector<HTMLElement>('[data-title]')!;
+  const reel = document.querySelector<HTMLElement>('[data-reel]')!;
+  const track = document.querySelector<HTMLElement>('[data-track]')!;
+  const panels = [...document.querySelectorAll<HTMLElement>('[data-panel]')];
+  const idx = document.querySelector<HTMLElement>('[data-idx]')!;
+  const bar = document.querySelector<HTMLElement>('[data-bar]')!;
+  const words = [...document.querySelectorAll<HTMLElement>('[data-say] span')];
+  const say = document.querySelector<HTMLElement>('[data-say]')!;
+
+  let mx = 0, my = 0, tx = 0, ty = 0;
+  addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
+
+  const frame = () => {
+    tx += (mx - tx) * .06; ty += (my - ty) * .06;
+    // hero: wall tilt 1 → 0, zoom in, title lifts away
+    const p = prog(hero), e = 1 - (1 - p) ** 3;
+    plane.style.transform = `rotateX(${(1 - e) * 32 - ty * 8}deg) rotateZ(${(1 - e) * -16 + tx * 6}deg) scale(${1 + e * 1.1})`;
+    title.style.transform = `translateY(${-p * 40}vh)`;
+    title.style.opacity = String(1 - p * 1.8);
+    hero.style.setProperty('--veil', String(.55 * (1 - p)));
+    // reel: horizontal travel, each panel's image wipes open as it nears centre
+    const q = prog(reel);
+    track.style.transform = `translateX(${-q * (track.scrollWidth - innerWidth)}px)`;
+    bar.style.transform = `scaleX(${q})`;
+    let best = 0, bestD = 1e9;
+    panels.forEach((el, i) => {
+      const r = el.getBoundingClientRect(), d = (r.left + r.width / 2 - innerWidth / 2) / innerWidth;
+      el.style.setProperty('--o', String(clamp(1 - Math.abs(d) * 1.4)));
+      if (Math.abs(d) < bestD) { bestD = Math.abs(d); best = i; }
+    });
+    idx.textContent = String(best + 1).padStart(2, '0');
+    // statement: fill words by scroll
+    const r = say.getBoundingClientRect(), s = clamp((innerHeight * .85 - r.top) / (r.height + innerHeight * .3));
+    words.forEach((w, i) => w.classList.toggle('lit', i / words.length < s));
+    requestAnimationFrame(frame);
+  };
+  if (!reduce) requestAnimationFrame(frame);
+  else words.forEach(w => w.classList.add('lit'));
+
+  // magnetic email
+  const mag = document.querySelector<HTMLElement>('[data-mag]')!;
+  if (!reduce) {
+    mag.addEventListener('pointermove', e => { const r = mag.getBoundingClientRect(); mag.style.translate = `${(e.clientX - r.left - r.width / 2) * .3}px ${(e.clientY - r.top - r.height / 2) * .4}px`; });
+    mag.addEventListener('pointerleave', () => { mag.style.translate = '0 0'; });
+  }
+</script>
+
+<style>
+  .stick{position:sticky;top:0;height:100vh;overflow:hidden}
+  .hero{height:260vh}
+  .wall{position:absolute;inset:-20vh -20vw;perspective:1600px;display:grid;place-items:center}
+  .plane{display:grid;grid-template-columns:repeat(4,22vw);gap:2vw;transform-style:preserve-3d;will-change:transform}
+  .col{display:flex;flex-direction:column;gap:2vw;animation:colmove var(--s) linear infinite}
+  .col:nth-child(even){animation-direction:reverse}
+  .col img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:14px;box-shadow:var(--sh-2)}
+  @keyframes colmove{from{transform:translateY(0)}to{transform:translateY(calc(-50% - 1vw))}}
+  .veil{position:absolute;inset:0;background:rgb(243 241 236 / var(--veil,.55));pointer-events:none}
+  .title{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 4vw;will-change:transform,opacity}
+  .kicker{font:500 16px/1.4 var(--f-text);color:var(--ink-2);animation:up .9s var(--ease) 1.3s backwards}
+  h1{font:800 clamp(56px,11.5vw,210px)/1.2 var(--f-display);letter-spacing:-.045em;display:flex;flex-wrap:wrap;justify-content:center;column-gap:.22em;margin-top:8px}
+  .w{display:inline-flex;overflow:hidden;padding-bottom:.06em}
+  .ch{display:inline-block;animation:rise 1.1s cubic-bezier(.2,.9,.1,1) calc(.9s + var(--i) * .04s) backwards}
+  @keyframes rise{from{transform:translateY(105%) rotate(8deg)}}
+  .sub{font:500 clamp(18px,1.6vw,24px)/1.4 var(--f-display);margin-top:18px;animation:up .9s var(--ease) 1.6s backwards}
+  @keyframes up{from{opacity:0;transform:translateY(20px)}}
+  .hint{position:absolute;left:50%;bottom:90px;translate:-50% 0;font:500 14px/1 var(--f-text);color:var(--muted);animation:up .9s var(--ease) 2s backwards}
+
+  .reel{height:calc(var(--n) * 90vh)}
+  .reel .stick{display:flex;flex-direction:column;justify-content:center;gap:28px;background:var(--band);color:var(--band-fg)}
+  .reel-head{display:flex;justify-content:space-between;align-items:baseline;padding:0 4vw}
+  .reel-head h2{font:700 clamp(28px,3vw,44px)/1.2 var(--f-display)}
+  .reel-head span{font:500 18px/1 var(--f-text);color:var(--band-muted)}
+  .reel-head b{color:var(--band-fg)}
+  .track{display:flex;gap:4vw;padding:0 19vw;width:max-content;will-change:transform}
+  .panel{width:62vw;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:20px}
+  .shot{border-radius:18px;overflow:hidden;aspect-ratio:16/9;clip-path:inset(calc((1 - var(--o,1)) * 14%) calc((1 - var(--o,1)) * 10%) round 18px);transition:clip-path .2s linear}
+  .shot img{width:100%;height:100%;object-fit:cover;object-position:top;scale:calc(1.25 - var(--o,1) * .25)}
+  .meta{display:flex;align-items:baseline;gap:20px;opacity:calc(.3 + var(--o,1) * .7)}
+  .meta .num{color:var(--band-muted);font-size:15px}
+  .meta h3{font:700 clamp(28px,3.4vw,52px)/1.2 var(--f-display);letter-spacing:-.03em}
+  .meta > span:last-child{margin-left:auto;color:var(--band-muted);font-size:15px}
+  .bar{margin:0 4vw;height:2px;background:var(--band-line)}
+  .bar i{display:block;height:100%;background:var(--band-fg);transform-origin:left;transform:scaleX(0)}
+
+  .say{padding:22vh 8vw 18vh;max-width:1500px;margin:auto}
+  .say p{font:600 clamp(30px,4.4vw,68px)/1.25 var(--f-display);letter-spacing:-.03em}
+  .say span{color:var(--line-2);transition:color .4s}
+  .say span.lit{color:var(--ink)}
+
+  .end{min-height:80vh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:40px;text-align:center;background:var(--accent);color:#fff;padding:10vh 4vw 16vh}
+  .end h2{font:800 clamp(48px,8vw,140px)/1.15 var(--f-display);letter-spacing:-.045em}
+  .mag{display:inline-block;padding:24px 40px;border-radius:999px;background:#fff;color:var(--ink);font:600 clamp(17px,1.6vw,24px)/1 var(--f-display);text-decoration:none;transition:translate .5s var(--spring)}
+
+  @media (max-width:760px){
+    .plane{grid-template-columns:repeat(4,44vw)}
+    .panel{width:84vw} .track{padding:0 8vw}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .hero{height:100vh} .reel{height:auto} .reel .stick{position:static;height:auto;padding:10vh 0}
+    .track{flex-direction:column;width:auto;padding:0 4vw} .panel{width:auto}
+  }
+</style>

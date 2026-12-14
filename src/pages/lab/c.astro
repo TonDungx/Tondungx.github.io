@@ -1,0 +1,148 @@
+---
+import { Image } from 'astro:assets';
+import LabShell from '../../components/lab/LabShell.astro';
+import { work } from '../../components/lab/work';
+
+// where each card lands after the burst (% of hero, degrees, depth)
+const burst = [
+  [-36, -30, -9, 1.0], [36, -28, 7, .8], [-40, 26, 6, .6],
+  [38, 28, -8, 1.1], [-14, 44, -4, .5], [16, -44, 5, .7],
+  [-45, -2, 10, .4], [45, 0, -6, .9], [16, 44, 3, .3],
+] as const;
+const cards = burst.map((b, i) => ({ b, w: work[i % work.length], phone: i >= work.length }));
+---
+<LabShell title="C · Deck" code="c">
+  <section class="hero" data-hero>
+    <div class="stick">
+      <div class="deck" data-deck aria-hidden="true">
+        {cards.map(({ b, w, phone }, i) => (
+          <div class:list={['card', { phone }]} data-card style={`--x:${b[0]};--y:${b[1]};--r:${b[2]};--z:${b[3]};--i:${i}`}>
+            <Image src={phone ? w.phone : w.img} alt="" widths={[phone ? 300 : 560]} sizes={phone ? '150px' : '300px'} loading="eager" />
+          </div>
+        ))}
+      </div>
+      <div class="head" data-head>
+        <p class="hi" data-in>Hi, I’m Dũng 👋</p>
+        <h1>
+          <span class="ln"><span data-in>I build software</span></span>
+          <span class="ln"><span data-in>that takes manual</span></span>
+          <span class="ln"><span data-in>work away.</span></span>
+        </h1>
+        <a class="btn" href="#work" data-cursor="Go">See the work</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- stacked project cards: each one pins, the next slides over it -->
+  <section class="stack" id="work">
+    {work.map((w, i) => (
+      <article class="slab" style={`--i:${i}`} data-slab>
+        <div class="slab-in">
+          <div class="txt">
+            <span class="num">{String(i + 1).padStart(2, '0')} / {String(work.length).padStart(2, '0')}</span>
+            <h2>{w.name}</h2>
+            <p>{w.kind} · {w.year}</p>
+            <a href={`/work/${w.slug}/`} data-cursor="Read">Case study →</a>
+          </div>
+          <div class="pics">
+            <div class="d"><Image src={w.img} alt={w.name} widths={[900, 1300]} sizes="44vw" /></div>
+            <div class="m"><Image src={w.phone} alt="" widths={[360]} sizes="160px" /></div>
+          </div>
+        </div>
+      </article>
+    ))}
+  </section>
+
+  <section class="end">
+    <h2>Got a manual process<br />that eats your week?</h2>
+    <a class="btn big" href="mailto:dungduongton@gmail.com" data-cursor="Write">Tell me about it</a>
+  </section>
+</LabShell>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const hero = document.querySelector<HTMLElement>('[data-hero]')!;
+  const deck = document.querySelector<HTMLElement>('[data-deck]')!;
+  const head = document.querySelector<HTMLElement>('[data-head]')!;
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-card]')];
+  const slabs = [...document.querySelectorAll<HTMLElement>('[data-slab]')];
+  const root = document.documentElement;
+
+  // burst: spring each card from the stacked centre to its spot once the loader is gone
+  const st = cards.map(() => ({ k: 0, v: 0 }));
+  let started = 0, mx = 0, my = 0, sx = 0, sy = 0;
+  addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
+
+  const frame = (now: number) => {
+    if (!started && root.classList.contains('ready')) started = now;
+    sx += (mx - sx) * .08; sy += (my - sy) * .08;
+    const r = hero.getBoundingClientRect(), p = clamp(-r.top / (r.height - innerHeight));   // 0 burst → 1 grid
+    const cols = 3, gw = Math.min(innerWidth * .26, 380);
+    cards.forEach((el, i) => {
+      const s = st[i];
+      if (started && now - started > i * 45) { s.v += (1 - s.k) * .09; s.v *= .78; s.k += s.v; }   // springy overshoot
+      const x = +el.style.getPropertyValue('--x'), y = +el.style.getPropertyValue('--y');
+      const rot = +el.style.getPropertyValue('--r'), z = +el.style.getPropertyValue('--z');
+      const gx = ((i % cols) - 1) * (gw + 20), gy = (Math.floor(i / cols) - 1) * (gw * .66 + 20);
+      const bx = x / 100 * innerWidth * s.k + sx * 60 * z, by = y / 100 * innerHeight * s.k + sy * 60 * z;
+      const e = p * p * (3 - 2 * p);
+      el.style.transform = `translate(${bx + (gx - bx) * e}px,${by + (gy - by) * e}px) rotate(${rot * s.k * (1 - e)}deg) scale(${.6 + .4 * Math.min(s.k, 1.2) + e * .15})`;
+    });
+    head.style.opacity = String(1 - p * 2.2);
+    head.style.transform = `scale(${1 - p * .25})`;
+    deck.style.setProperty('--dim', String(1 - p));
+    // stack: the card being covered shrinks and darkens
+    slabs.forEach((el, i) => {
+      const next = slabs[i + 1]; if (!next) return;
+      const q = clamp(1 - next.getBoundingClientRect().top / innerHeight);
+      el.style.setProperty('--q', String(q));
+    });
+    requestAnimationFrame(frame);
+  };
+  if (reduce) cards.forEach(el => { el.style.transform = `translate(calc(${el.style.getPropertyValue('--x')} * 1vw), calc(${el.style.getPropertyValue('--y')} * 1vh)) rotate(${el.style.getPropertyValue('--r')}deg)`; });
+  else requestAnimationFrame(frame);
+</script>
+
+<style>
+  .hero{height:240vh}
+  .stick{position:sticky;top:0;height:100vh;overflow:hidden}
+  .deck{position:absolute;inset:0;display:grid;place-items:center}
+  .card{grid-area:1/1;width:min(23vw,340px);aspect-ratio:16/10;border-radius:16px;overflow:hidden;background:var(--card);box-shadow:var(--sh-2);transform:scale(.6);will-change:transform;z-index:calc(10 - var(--i))}
+  .card.phone{width:min(10vw,150px);aspect-ratio:390/844;border:5px solid #111;border-radius:22px}
+  .card img{width:100%;height:100%;object-fit:cover;object-position:top}
+  .head{position:relative;z-index:20;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:22px;pointer-events:none}
+  .head a{pointer-events:auto}
+  .hi{font:600 18px/1.4 var(--f-display);padding:10px 18px;border-radius:999px;background:var(--card);box-shadow:var(--sh-1);animation:pop .7s var(--spring) 1.5s backwards}
+  @keyframes pop{from{opacity:0;transform:scale(.6)}}
+  h1{font:800 clamp(44px,7.2vw,124px)/1.2 var(--f-display);letter-spacing:-.045em;text-shadow:0 0 40px var(--bg),0 0 12px var(--bg)}
+  .ln{display:block;overflow:hidden}
+  .ln > span{display:inline-block;animation:rise 1s cubic-bezier(.2,.9,.1,1) backwards}
+  .ln:nth-child(1) > span{animation-delay:1.1s} .ln:nth-child(2) > span{animation-delay:1.2s} .ln:nth-child(3) > span{animation-delay:1.3s}
+  @keyframes rise{from{transform:translateY(110%) rotate(4deg)}}
+  .btn{display:inline-flex;align-items:center;min-height:56px;padding:0 30px;border-radius:999px;background:var(--ink);color:var(--bg);font:600 17px/1 var(--f-display);text-decoration:none;transition:transform .4s var(--spring),background .3s;animation:pop .7s var(--spring) 1.7s backwards}
+  .btn:hover{transform:scale(1.06);background:var(--accent)}
+
+  .stack{padding:10vh 4vw 0}
+  .slab{position:sticky;top:calc(6vh + var(--i) * 12px);height:80vh;margin-bottom:6vh}
+  .slab-in{height:100%;border-radius:32px;background:var(--card);box-shadow:var(--sh-2);display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:4vw;padding:clamp(28px,4vw,64px);overflow:hidden;transform:scale(calc(1 - var(--q,0) * .08));filter:brightness(calc(1 - var(--q,0) * .25));transform-origin:top center}
+  .slab:nth-child(3n+2) .slab-in{background:var(--band);color:var(--band-fg)}
+  .slab:nth-child(3n) .slab-in{background:var(--accent);color:#fff}
+  .txt{display:flex;flex-direction:column;gap:20px}
+  .txt .num{font-size:15px;opacity:.7}
+  .txt h2{font:800 clamp(40px,5.4vw,92px)/1.15 var(--f-display);letter-spacing:-.045em}
+  .txt p{opacity:.75;margin-bottom:auto}
+  .txt a{align-self:flex-start;padding:14px 22px;border-radius:999px;text-decoration:none;font:600 15px/1 var(--f-text);color:inherit;background:transparent;box-shadow:inset 0 0 0 1.5px currentColor;transition:background .3s,color .3s}
+  .txt a:hover{background:var(--ink);color:#fff;box-shadow:none}
+  .pics{position:relative}
+  .pics .d{position:absolute;inset:0 8% 10% 0;border-radius:18px;overflow:hidden;box-shadow:var(--sh-2)}
+  .pics .m{position:absolute;right:0;bottom:0;width:26%;aspect-ratio:390/844;border:5px solid #111;border-radius:24px;overflow:hidden;box-shadow:var(--sh-2);rotate:5deg}
+  .pics img{width:100%;height:100%;object-fit:cover;object-position:top}
+
+  .end{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:36px;padding:10vh 4vw 16vh}
+  .end h2{font:800 clamp(40px,6vw,104px)/1.2 var(--f-display);letter-spacing:-.045em}
+  .btn.big{min-height:72px;padding:0 44px;font-size:20px;animation:none}
+
+  @media (max-width:760px){ .slab-in{grid-template-columns:1fr} .card{width:44vw} .card.phone{display:none} }
+  @media (prefers-reduced-motion: reduce){ .hero{height:100vh} .slab{position:static} }
+</style>

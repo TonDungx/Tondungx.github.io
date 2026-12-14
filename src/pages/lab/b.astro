@@ -1,0 +1,171 @@
+---
+import { Image } from 'astro:assets';
+import LabShell from '../../components/lab/LabShell.astro';
+import { work } from '../../components/lab/work';
+---
+<LabShell title="B · Ink stage" code="b" dark>
+  <!-- hero: the name is made of particles; the cursor scatters them -->
+  <section class="stage">
+    <canvas data-ink aria-hidden="true"></canvas>
+    <h1 class="sr">Dương Tôn Dũng, full-stack developer</h1>
+    <div class="cap">
+      <p data-in>Full-stack developer · Hanoi</p>
+      <p data-in>I build software that takes manual work away: invoice platforms by day, shops and apps after hours.</p>
+    </div>
+  </section>
+
+  <!-- a circle of light opens from the centre as you scroll -->
+  <section class="iris" data-iris>
+    <div class="stick">
+      <div class="disc" data-disc>
+        <p class="big">Six things I shipped<br />that people use.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- index: huge rows; a preview follows the cursor and leans with its speed -->
+  <section class="index">
+    <ol data-list>
+      {work.map((w, i) => (
+        <li>
+          <a href={`/work/${w.slug}/`} data-row={i} data-cursor="Open">
+            <span class="num">{String(i + 1).padStart(2, '0')}</span>
+            <b>{w.name}</b>
+            <span class="k">{w.kind}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+    <div class="peek" data-peek aria-hidden="true">
+      {work.map(w => <Image src={w.img} alt="" widths={[640]} sizes="420px" loading="eager" />)}
+    </div>
+  </section>
+
+  <section class="end">
+    <p>Next step</p>
+    <a href="mailto:dungduongton@gmail.com" data-cursor="Write">Say hello <span aria-hidden="true">↗</span></a>
+  </section>
+</LabShell>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+  // --- particle name ---
+  const cv = document.querySelector<HTMLCanvasElement>('[data-ink]')!;
+  const ctx = cv.getContext('2d')!;
+  type P = { x: number; y: number; hx: number; hy: number; vx: number; vy: number };
+  let pts: P[] = [], W = 0, H = 0, dpr = 1;
+  const mouse = { x: -9999, y: -9999 };
+  const build = async () => {
+    await document.fonts.load('800 200px "Inter Tight"');
+    dpr = Math.min(devicePixelRatio, 2); W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    const off = document.createElement('canvas'); off.width = W; off.height = H;
+    const o = off.getContext('2d')!;
+    o.fillStyle = '#fff'; o.textAlign = 'center'; o.textBaseline = 'middle';
+    o.font = '800 100px "Inter Tight"';
+    const size = Math.min(100 * W * .9 / o.measureText('Tôn Dũng').width, H / 2.4);   // fit 90% of the width
+    o.font = `800 ${size}px "Inter Tight"`;
+    o.fillText('Tôn Dũng', W / 2, H * .44);
+    const data = o.getImageData(0, 0, W, H).data, step = Math.max(3, Math.round(size / 42));
+    const old = pts; pts = [];
+    for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) if (data[(y * W + x) * 4 + 3] > 128) {
+      const prev = old[pts.length];
+      pts.push(prev ? { ...prev, hx: x, hy: y } : { x: Math.random() * W, y: H + Math.random() * H, hx: x, hy: y, vx: 0, vy: 0 });
+    }
+  };
+  const draw = () => {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#EDEBE6';
+    const R = 120;
+    for (const p of pts) {
+      const dx = p.x - mouse.x, dy = p.y - mouse.y, d2 = dx * dx + dy * dy;
+      if (d2 < R * R) { const d = Math.sqrt(d2) || 1, f = (R - d) / R * 6; p.vx += dx / d * f; p.vy += dy / d * f; }
+      p.vx += (p.hx - p.x) * .045; p.vy += (p.hy - p.y) * .045;
+      p.vx *= .84; p.vy *= .84; p.x += p.vx; p.y += p.vy;
+      const sp = Math.min(Math.hypot(p.vx, p.vy), 8);
+      ctx.fillStyle = sp > 1.5 ? `hsl(226 ${60 + sp * 4}% ${70 - sp * 2}%)` : '#EDEBE6';
+      ctx.fillRect(p.x, p.y, 2, 2);
+    }
+    requestAnimationFrame(draw);
+  };
+  cv.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
+  cv.addEventListener('pointerleave', () => { mouse.x = mouse.y = -9999; });
+  build().then(() => { if (reduce) pts.forEach(p => { p.x = p.hx; p.y = p.hy; }); draw(); });
+  let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = window.setTimeout(build, 200); });
+
+  // --- iris: circle grows with scroll ---
+  const iris = document.querySelector<HTMLElement>('[data-iris]')!;
+  const disc = document.querySelector<HTMLElement>('[data-disc]')!;
+  const root = document.documentElement;
+  const tickIris = () => {
+    const r = iris.getBoundingClientRect(), p = clamp(-r.top / (r.height - innerHeight));
+    disc.style.clipPath = `circle(${4 + p * 140}vmax at 50% 50%)`;
+    disc.style.setProperty('--p', String(p));
+    root.classList.toggle('dark', r.bottom > innerHeight * .5 && p < .6);
+    requestAnimationFrame(tickIris);
+  };
+  if (reduce) disc.style.clipPath = 'none'; else tickIris();
+
+  // --- index preview: follows cursor, leans with velocity ---
+  const peek = document.querySelector<HTMLElement>('[data-peek]')!;
+  const imgs = [...peek.querySelectorAll('img')];
+  const list = document.querySelector<HTMLElement>('[data-list]')!;
+  if (matchMedia('(pointer: fine)').matches) {
+    let x = 0, y = 0, px = 0, py = 0, on = false;
+    list.addEventListener('pointermove', e => { x = e.clientX; y = e.clientY; });
+    list.addEventListener('pointerover', e => {
+      const row = (e.target as HTMLElement).closest<HTMLElement>('[data-row]'); if (!row) return;
+      on = true; peek.classList.add('on');
+      imgs.forEach((im, i) => im.classList.toggle('show', i === Number(row.dataset.row)));
+    });
+    list.addEventListener('pointerleave', () => { on = false; peek.classList.remove('on'); });
+    const loop = () => {
+      const vx = (x - px) * .14; px += vx; py += (y - py) * .14;
+      peek.style.transform = `translate(${px}px,${py}px) translate(-50%,-50%) rotate(${clamp(vx * .6, -14, 14)}deg) scale(${on ? 1 : .6})`;
+      requestAnimationFrame(loop);
+    };
+    loop();
+  }
+</script>
+
+<style>
+  :global(html.dark),:global(html.dark body){background:#0E0F11;transition:background .5s}
+  :global(html:not(.dark) body){transition:background .5s}
+  .stage{position:relative;height:100vh;background:#0E0F11;color:#EDEBE6;overflow:hidden}
+  canvas{position:absolute;inset:0;width:100%;height:100%}
+  .cap{position:absolute;left:4vw;right:4vw;bottom:13vh;display:flex;justify-content:space-between;align-items:flex-end;gap:40px;pointer-events:none}
+  .cap p{animation:up 1s var(--ease) 1.4s backwards;color:#A3A2A8;font:500 16px/1.5 var(--f-text)}
+  .cap p:last-child{max-width:30em;text-align:right;color:#EDEBE6;font:500 clamp(18px,1.5vw,22px)/1.45 var(--f-display);animation-delay:1.6s}
+  @keyframes up{from{opacity:0;transform:translateY(24px)}}
+
+  .iris{height:220vh;background:#0E0F11}
+  .stick{position:sticky;top:0;height:100vh;overflow:hidden}
+  .disc{position:absolute;inset:0;background:var(--bg);display:grid;place-items:center;clip-path:circle(4vmax at 50% 50%);will-change:clip-path}
+  .big{font:800 clamp(44px,7.4vw,130px)/1.15 var(--f-display);letter-spacing:-.045em;text-align:center;color:var(--ink);transform:scale(calc(.6 + var(--p,0) * .4));opacity:calc(var(--p,0) * 1.6)}
+
+  .index{position:relative;background:var(--bg);padding:6vh 4vw 16vh}
+  ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line-2)}
+  li a{display:grid;grid-template-columns:70px 1fr auto;align-items:baseline;gap:20px;padding:clamp(18px,2.4vw,34px) 0;border-bottom:1px solid var(--line-2);text-decoration:none;color:var(--ink);position:relative;overflow:hidden}
+  li a::before{content:"";position:absolute;inset:0;background:var(--ink);transform:scaleY(0);transform-origin:bottom;transition:transform .5s cubic-bezier(.7,0,.2,1);z-index:0}
+  li a:hover::before{transform:scaleY(1)}
+  li a > *{position:relative;z-index:1;transition:color .4s,translate .5s var(--ease)}
+  li a:hover > *{color:var(--bg)}
+  li a:hover b{translate:24px 0}
+  li .num{color:var(--muted);font-size:15px;padding-left:12px}
+  li b{font:700 clamp(36px,6.4vw,104px)/1.15 var(--f-display);letter-spacing:-.045em}
+  li .k{color:var(--muted);font-size:15px;padding-right:12px}
+  .peek{position:fixed;left:0;top:0;width:min(30vw,420px);aspect-ratio:16/10;border-radius:16px;overflow:hidden;pointer-events:none;z-index:5;opacity:0;transition:opacity .3s;box-shadow:0 30px 80px -20px rgba(0,0,0,.5)}
+  .peek.on{opacity:1}
+  .peek img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;clip-path:inset(100% 0 0 0);transition:clip-path .55s cubic-bezier(.7,0,.2,1)}
+  .peek img.show{clip-path:inset(0 0 0 0)}
+
+  .end{background:#0E0F11;color:#EDEBE6;min-height:70vh;display:flex;flex-direction:column;justify-content:center;padding:10vh 4vw 16vh;gap:12px}
+  .end p{color:#A3A2A8}
+  .end a{font:800 clamp(56px,11vw,200px)/1.15 var(--f-display);letter-spacing:-.05em;color:inherit;text-decoration:none;transition:color .3s}
+  .end a:hover{color:#7F9BFF}
+  .end a span{display:inline-block;transition:transform .5s var(--spring)}
+  .end a:hover span{transform:translate(.12em,-.12em) rotate(8deg)}
+
+  @media (max-width:760px){ li a{grid-template-columns:40px 1fr} li .k{display:none} .cap{flex-direction:column;align-items:flex-start} .cap p:last-child{text-align:left} }
+</style>
