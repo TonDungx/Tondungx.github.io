@@ -238,12 +238,18 @@ const tools = ['Python', 'FastAPI', 'Flask', 'MongoDB', 'PostgreSQL', 'React', '
         const narrow = W < 700, word = narrow ? ['Tôn', 'Dũng'] : ['Tôn Dũng'];
         // free band: below the eyebrow, above the headline block
         const cr = cv.getBoundingClientRect(), stage = cv.parentElement!;
-        const top = stage.querySelector('.eyebrow')!.getBoundingClientRect().bottom - cr.top + 16;
-        const bot = stage.querySelector('.s-bot')!.getBoundingClientRect().top - cr.top - 16;
-        const band = Math.max(bot - top, H * .3);
-        const size = Math.min(100 * W * .9 / Math.max(...word.map(w => o.measureText(w).width)), band / (word.length * 1.12));
-        o.font = `800 ${size}px "Inter Tight"`;
-        word.forEach((w, i) => o.fillText(w, W / 2, top + band / 2 + (i - (word.length - 1) / 2) * size * 1.08));
+        const top = stage.querySelector('.eyebrow')!.getBoundingClientRect().bottom - cr.top + 32;
+        const bot = stage.querySelector('.s-bot')!.getBoundingClientRect().top - cr.top - 40;
+        let size = 100 * W * .9 / Math.max(...word.map(w => o.measureText(w).width)), mid = (top + bot) / 2;
+        const draw = () => { o.clearRect(0, 0, W, H); o.font = `800 ${size}px "Inter Tight"`; word.forEach((w, i) => o.fillText(w, W / 2, mid + (i - (word.length - 1) / 2) * size * 1.08)); };
+        const ink = () => {   // real painted rows, accents and descenders included
+          const d = o.getImageData(0, 0, W, H).data; let a = -1, z = -1;
+          for (let y = 0; y < H; y++) for (let x = 0; x < W; x += 2) if (d[(y * W + x) * 4 + 3] > 128) { if (a < 0) a = y; z = y; break; }
+          return [a, z];
+        };
+        draw(); let [a, z] = ink();
+        size *= Math.min(1, (bot - top) / (z - a)); draw(); [a, z] = ink();   // shrink to fit the free band
+        mid += (top + bot) / 2 - (a + z) / 2; draw();                          // centre the ink in it
         const data = o.getImageData(0, 0, W, H).data, step = Math.max(3, Math.round(size / (narrow ? 30 : 42)));
         const old = pts; pts = [];
         for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) if (data[(y * W + x) * 4 + 3] > 128) {
@@ -591,6 +597,7 @@ const tools = ['Python', 'FastAPI', 'Flask', 'MongoDB', 'PostgreSQL', 'React', '
   }
   @media (max-width:900px){
     .s-bot{grid-template-columns:minmax(0,1fr)}
+    .stage-in{row-gap:min(88vw,380px)}   /* room for the two-line name */
     .iris{height:150vh}
     .reel-head{align-items:flex-start;flex-direction:column;gap:12px}
     .reel-count{display:flex;align-items:center;gap:14px}
