@@ -42,7 +42,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .sec{padding-block:clamp(88px,11vw,160px)}
 .eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:500;color:var(--muted)}
 .eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent)}
-.sec-title{font-size:clamp(34px,4.6vw,64px);margin-top:16px;max-width:16em}
+.sec-title{font-size:clamp(38px,6vw,96px);font-weight:700;letter-spacing:-.04em;margin-top:18px;max-width:14em}
+:lang(vi) .sec-title{letter-spacing:-.02em}
 .sec-lead{margin-top:20px;font-size:clamp(17px,1.4vw,19px);color:var(--ink-2);max-width:38em}
 
 /* ink band */
@@ -50,8 +51,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .band ::selection{background:var(--band-fg);color:var(--band)}
 
 /* page header for inner pages */
-.page-head{padding-block:clamp(56px,8vw,112px) clamp(40px,5vw,64px)}
-.page-head h1{font-size:clamp(40px,6vw,84px);margin-top:18px;max-width:14em}
+.page-head{padding-block:calc(var(--nav-h,72px) + clamp(56px,8vw,120px)) clamp(40px,5vw,64px)}
+.page-head h1{font-size:clamp(44px,8vw,132px);font-weight:700;letter-spacing:-.045em;margin-top:18px;max-width:13em}
+:lang(vi) .page-head h1{letter-spacing:-.02em}
 .page-head .lead{margin-top:22px;font-size:clamp(17px,1.4vw,20px);color:var(--ink-2);max-width:36em}
 
 /* headline line reveal */
@@ -62,9 +64,14 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 @keyframes lnUp{from{transform:translateY(110%)}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}}
 
+/* word reveal: JS wraps the words of [data-words] headings; they rise in order when .in is set */
+.wd{display:inline-block;overflow:hidden;vertical-align:top;padding-block:.12em;margin-block:-.12em}
+.wd > span{display:inline-block;transform:translateY(105%) rotate(4deg);transform-origin:left bottom;transition:transform 1s cubic-bezier(.2,.9,.1,1);transition-delay:calc(var(--w,0) * 45ms)}
+.in .wd > span,.wd.in > span,[data-words].in .wd > span{transform:none}
+
 /* scroll reveal: .rv as a block, .rv-s staggers its children (JS sets --i and .in) */
 .rv,.rv-s > *{transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:calc(var(--i,0) * 80ms)}
-.rv:not(.in),.rv-s:not(.in) > *{opacity:0;transform:translateY(28px)}
+.rv:not(.in),.rv-s:not(.in) > *{opacity:0;transform:translateY(48px)}
 
 /* buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 22px;border-radius:999px;background:var(--ink);color:var(--paper);font-weight:600;font-size:15.5px;text-decoration:none;white-space:nowrap;transition:transform .4s var(--spring),box-shadow .3s,background .25s}
@@ -102,8 +109,26 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* motion off: user toggle (html.still) or element off-screen ([data-anim].off) */
 html.still *,html.still *::before,html.still *::after,.off,.off *{animation-play-state:paused!important}
 
+/* cursor: a lagging dot that grows into a label over [data-cursor] (fine pointers only) */
+.cur{position:fixed;left:0;top:0;z-index:95;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;mix-blend-mode:difference;pointer-events:none;opacity:0;display:grid;place-items:center;transition:width .35s var(--ease),height .35s var(--ease),margin .35s var(--ease),opacity .3s,background .3s}
+.cur.on{opacity:1}
+.cur.big{width:92px;height:92px;margin:-46px 0 0 -46px;background:var(--accent);mix-blend-mode:normal}
+.cur span{font:600 14px/1 var(--f-text);color:#fff;opacity:0;transition:opacity .2s;white-space:nowrap}
+.cur.big span{opacity:1}
+
+/* first-visit loader: counts to 100, then wipes up */
+.loader{position:fixed;inset:0;z-index:100;background:var(--band);color:var(--band-fg);display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:var(--gutter);clip-path:inset(0 0 0 0);transition:clip-path 1s cubic-bezier(.77,0,.18,1)}
+.loader.out{clip-path:inset(0 0 100% 0);pointer-events:none}
+.loader b{font:700 clamp(96px,18vw,280px)/1 var(--f-display);letter-spacing:-.05em}
+.loader span{font-size:16px;color:var(--band-muted);padding-bottom:2vw}
+
+/* page transitions: keyframes used by transition:animate in Layout */
+@keyframes pgOut{to{opacity:0;transform:translateY(-60px) scale(.98)}}
+@keyframes pgIn{from{opacity:0;transform:translateY(80px)}}
+
 @media (prefers-reduced-motion: reduce){
   html{scroll-behavior:auto}
+  .wd > span{transform:none}
   *,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}
   .rv:not(.in),.rv-s:not(.in) > *{opacity:1;transform:none}
 }
