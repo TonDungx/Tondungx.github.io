@@ -2,7 +2,9 @@
 import Layout from '../../layouts/Layout.astro';
 import Icon from '../../components/Icon.astro';
 import Visual from '../../components/Visual.astro';
+import { Image } from 'astro:assets';
 import { projects } from '../../data/projects';
+import kipiFeature from '../../assets/shots/kipi-feature.webp';
 import { localePaths, langOf, t, href } from '../../lib/i18n';
 
 export const getStaticPaths = localePaths;
@@ -21,8 +23,8 @@ const path = [
   ['2024', L('Third Prize, iCode', 'Giải Ba, iCode'), L('C/C++ programming contest.', 'Cuộc thi lập trình C/C++.')],
   ['05/2024', L('FPT IS, contract developer', 'FPT IS, developer hợp đồng'), L('Joined the FDA Plus invoice platform.', 'Vào đội nền tảng hoá đơn FDA Plus.')],
   ['2025', 'CleanDrive', L('First product of my own, from idea to installer.', 'Sản phẩm riêng đầu tiên, từ ý tưởng đến bộ cài.')],
-  ['03/2026', L('FPT IS, full-time', 'FPT IS, nhân viên chính thức'), L('Full-stack developer on the same platform.', 'Full-stack developer trên cùng nền tảng.')],
-  ['2026', L('Freelance and Kipi', 'Freelance và Kipi'), L('Four client sites, and an Android app.', 'Bốn website cho khách, và một app Android.')],
+  ['2026', L('Freelance and Kipi', 'Freelance và Kipi'), L('Four client sites and an Android app, built after hours.', 'Bốn website cho khách và một app Android, làm ngoài giờ.')],
+  [L('03/2026 – now', '03/2026 – nay'), L('FPT IS, full-time', 'FPT IS, nhân viên chính thức'), L('Full-stack developer on the same platform. Still here.', 'Full-stack developer trên cùng nền tảng. Vẫn đang làm.')],
 ];
 
 const tools = ['Python', 'FastAPI', 'Flask', 'MongoDB', 'PostgreSQL', 'React', 'Kotlin', 'Electron', 'Docker', 'OpenShift', 'SAML 2.0', 'Keycloak', 'Playwright', 'LLM / RAG', 'Nginx', 'Grafana'];
@@ -90,7 +92,17 @@ const tools = ['Python', 'FastAPI', 'Flask', 'MongoDB', 'PostgreSQL', 'React', '
       <div class="track" data-track>
         {projects.map((p, i) => (
           <article class="panel" data-panel>
-            <a class="p-vis" href={href(lang, `/work/${p.slug}/`)} tabindex="-1" aria-hidden="true" data-cursor={L('View', 'Xem')}><Visual p={p} lang={lang} eager={i < 2} /></a>
+            <a class="p-vis" href={href(lang, `/work/${p.slug}/`)} tabindex="-1" aria-hidden="true" data-cursor={L('View', 'Xem')}>
+              {p.slug === 'fda-plus' ? (
+                <div class="poster">
+                  <span>FPT IS · {L('internal platform', 'nền tảng nội bộ')}</span>
+                  <b><span class="num">~30</span>microservices</b>
+                  <span>Email → XML/PDF → {L('tax check', 'tra thuế')} → {L('matching', 'đối soát')} → SAP</span>
+                </div>
+              ) : p.slug === 'kipi' ? (
+                <div class="p-pic"><Image src={kipiFeature} alt="" widths={[800, 1200]} sizes="(max-width: 900px) 84vw, 46vw" loading="eager" /></div>
+              ) : <Visual p={p} lang={lang} eager={i < 2} />}
+            </a>
             <div class="p-txt">
               <span class="num p-n">{String(i + 1).padStart(2, '0')}</span>
               <h3><a href={href(lang, `/work/${p.slug}/`)}>{L(p.name)}</a></h3>
@@ -216,6 +228,7 @@ const tools = ['Python', 'FastAPI', 'Flask', 'MongoDB', 'PostgreSQL', 'React', '
       const m = { x: -9999, y: -9999 };
       const build = async () => {
         await document.fonts.load('800 100px "Inter Tight"');
+        if (!cv.isConnected || !cv.clientWidth || !cv.clientHeight) return;   // left the page, or not laid out yet
         dpr = Math.min(devicePixelRatio, 2); W = cv.clientWidth; H = cv.clientHeight;
         cv.width = W * dpr; cv.height = H * dpr;
         const off = document.createElement('canvas'); off.width = W; off.height = H;
@@ -236,7 +249,7 @@ const tools = ['Python', 'FastAPI', 'Flask', 'MongoDB', 'PostgreSQL', 'React', '
       let started = false;
       const draw = () => {
         if (!alive(cv)) return;
-        const go = root.classList.contains('ready') && !root.classList.contains('still');
+        const go = root.classList.contains('ready');
         if (seen && (go || !started)) {
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
           for (const p of pts) {
@@ -344,7 +357,6 @@ const tools = ['Python', 'FastAPI', 'Flask', 'MongoDB', 'PostgreSQL', 'React', '
         d.addEventListener('animationend', () => d.remove());
       };
       const tick = () => {
-        if (document.documentElement.classList.contains('still')) return;
         if (down) { dot(lane, 'stop'); queued++; qn.textContent = String(queued); }
         else { dot(lane); setTimeout(() => dot(lane2), reduce ? 0 : 700); }
       };
@@ -446,6 +458,12 @@ const tools = ['Python', 'FastAPI', 'Flask', 'MongoDB', 'PostgreSQL', 'React', '
   .p-vis :global(.frame-view img){scale:calc(1.18 - var(--o,1) * .18);transform-origin:top center}
   .p-vis :global(.fan){min-height:0;height:100%}
   .p-vis :global(.pipe){height:100%}
+  .p-pic{display:grid;align-content:center;height:100%}
+  .p-pic img{width:100%;height:auto;border-radius:18px}
+  .poster{height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:16px;padding:clamp(24px,3vw,44px);border-radius:18px;background:var(--accent);color:#fff}
+  .poster > span{font-size:15px;opacity:.85}
+  .poster b{display:flex;flex-direction:column;font:700 clamp(28px,2.6vw,40px)/1.1 var(--f-display);letter-spacing:-.03em}
+  .poster b .num{font-size:clamp(96px,11vw,180px);line-height:1;letter-spacing:-.06em}
   .p-txt{display:flex;flex-direction:column;gap:12px;opacity:calc(.35 + var(--o,1) * .65)}
   .p-n{font-size:15px;color:var(--band-muted)}
   .p-txt h3{font-size:clamp(32px,3.6vw,60px);font-weight:700;letter-spacing:-.04em;line-height:1.1}
@@ -526,7 +544,7 @@ const tools = ['Python', 'FastAPI', 'Flask', 'MongoDB', 'PostgreSQL', 'React', '
   .path::before{content:"";position:absolute;left:0;right:0;top:9px;height:2px;background:var(--line-2)}
   .path li{position:relative;display:flex;flex-direction:column;gap:6px;padding:36px 18px 0 0}
   .path li::before{content:"";position:absolute;left:0;top:2px;width:16px;height:16px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 3px var(--ink)}
-  .path li:last-child::before{background:var(--ink)}
+  .path li:last-child::before{background:var(--accent);box-shadow:inset 0 0 0 3px var(--accent),0 0 0 6px color-mix(in srgb,var(--accent) 20%,transparent)}
   .path span{font-size:14px;color:var(--muted)}
   .path b{font:600 18px/1.3 var(--f-display)}
   .path p{font-size:15px;color:var(--ink-2)}
@@ -539,8 +557,6 @@ const tools = ['Python', 'FastAPI', 'Flask', 'MongoDB', 'PostgreSQL', 'React', '
   .mq-track li{font:600 clamp(28px,4vw,56px)/1.2 var(--f-display);letter-spacing:-.03em;padding-inline:clamp(16px,2vw,32px);color:var(--ink);white-space:nowrap}
   .mq-track li:nth-child(even){color:var(--dim)}
   @keyframes mq{to{transform:translateX(-50%)}}
-  .motion-btn{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font:500 14.5px/1 var(--f-text);color:var(--ink-2);cursor:pointer}
-  .motion-btn:hover{color:var(--ink)}
   .tools-act{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
   .tools-foot{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-top:24px;font-size:15px}
 
