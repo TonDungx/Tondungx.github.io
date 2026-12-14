@@ -14,7 +14,7 @@ const lang = langOf(Astro.params.locale);
 const L = t(lang);
 const i = projects.indexOf(p);
 const next = projects[(i + 1) % projects.length];
-const heads = [L('Problem', 'Vấn đề'), L('What I did', 'Cách làm'), L('Result', 'Kết quả')];
+const heads = [L('Problem', 'Vấn đề'), L('What I did', 'Giải pháp'), L('Result', 'Kết quả')];
 const gallery = [p.phone, ...(p.extra ?? [])].filter(Boolean) as NonNullable<Project['phone']>[];
 ---
 <Layout lang={lang} title={L(p.name)} description={L(p.pitch)}>

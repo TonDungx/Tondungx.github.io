@@ -24,7 +24,7 @@ const img = pan ? p.shot : (p.cover ?? p.shot);
       <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>{p.url ? host(p.url) : L(p.name)}</span></div>
       <div class:list={['frame-view', { pan }]} tabindex={pan ? 0 : undefined}>
         <Image src={img!} alt={L(p.name)} widths={pan ? [900, 1440] : [720, 1200]} sizes="(max-width: 860px) 100vw, 60vw" loading={loading} />
-        {pan && <span class="frame-hint">{L('Hover to scroll the page', 'Rê chuột để xem cả trang')}</span>}
+        {pan && <span class="frame-hint">{L('Hover to scroll the page', 'Di chuột để xem toàn trang')}</span>}
       </div>
     </div>
   </div>
