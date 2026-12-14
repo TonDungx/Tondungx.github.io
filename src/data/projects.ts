@@ -69,7 +69,7 @@ export const projects: Project[] = [
     ),
     challenges: [
       {
-        title: tx('A tax check that stays up', 'Khâu tra cứu thuế không được gián đoạn'),
+        title: tx('A tax check that stays up', 'Tra cứu thuế không gián đoạn'),
         problem: tx('The tax authority site limits traffic, times out and sometimes goes down. Stuck requests tied up every worker.', 'Trang của cơ quan thuế giới hạn lưu lượng, phản hồi chậm, có lúc ngừng hẳn. Chỉ cần vài request bị treo là cả nhóm worker bị kẹt theo.'),
         approach: tx('Token-bucket rate limiter, a circuit breaker, and a timeout on every outbound call.', 'Giới hạn tần suất bằng token bucket, thêm circuit breaker và đặt timeout cho mọi lời gọi ra bên ngoài.'),
         result: tx('A bad hour on the tax site means invoices retry later. The queue keeps moving.', 'Khi trang thuế trục trặc, hoá đơn được thử lại sau, hàng đợi vẫn chạy bình thường.'),
@@ -131,7 +131,7 @@ export const projects: Project[] = [
         result: tx('No sign-up, and Kipi holds nobody’s data.', 'Không cần đăng ký, Kipi không lưu dữ liệu của bất kỳ ai.'),
       },
       {
-        title: tx('Private code, public updates', 'Mã nguồn riêng tư, bản cập nhật công khai'),
+        title: tx('Private code, public updates', 'Mã nguồn đóng, cập nhật công khai'),
         problem: tx('The source is private, but users still need updates.', 'Mã nguồn để riêng tư, nhưng người dùng vẫn cần nhận bản cập nhật.'),
         approach: tx('Each push runs tests in GitHub Actions, builds a signed APK and publishes it to a public releases repo. The app checks version.json and installs the update. A separate build goes to Google Play.', 'Mỗi lần push, GitHub Actions chạy test, build APK đã ký và đẩy lên repo phát hành công khai. App đọc version.json để tự cập nhật bản mới. Bản trên Google Play được build riêng.'),
         result: tx('Every push reaches users without manual steps.', 'Push xong là bản mới đến tay người dùng, không cần thao tác thủ công.'),
