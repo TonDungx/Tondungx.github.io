@@ -16,10 +16,6 @@ const nav = [
 const isCurrent = (p: string) => base.startsWith(p);
 const fullTitle = base === '/' ? `Dương Tôn Dũng · Full-Stack Developer` : `${title} · Dương Tôn Dũng`;
 const email = 'dungduongton@gmail.com';
-// page swap: old page lifts away, new one rises in (keyframes in global.css)
-const ease = 'cubic-bezier(.2,.9,.1,1)';
-const swap = { old: { name: 'pgOut', duration: '.45s', easing: 'cubic-bezier(.7,0,.3,1)', fillMode: 'both' }, new: { name: 'pgIn', duration: '.7s', delay: '.1s', easing: ease, fillMode: 'both' } };
-const pageAnim = { forwards: swap, backwards: swap };
 ---
 <!doctype html>
 <html lang={lang}>
@@ -88,7 +84,7 @@ const pageAnim = { forwards: swap, backwards: swap };
     <a class="btn ghost" href={href(other, base)} hreflang={other}>{other === 'vi' ? 'Tiếng Việt' : 'English'}</a>
   </dialog>
 
-  <main id="main" transition:name="main" transition:animate={pageAnim}>
+  <main id="main">
     <slot />
   </main>
 
@@ -111,7 +107,6 @@ const pageAnim = { forwards: swap, backwards: swap };
       </ul>
       <div class="foot">
         <span>© 2026 Dương Tôn Dũng · {L('Hanoi, Vietnam', 'Hà Nội, Việt Nam')}</span>
-        <button type="button" class="motion" data-motion aria-pressed="false">{L('Pause animations', 'Tạm dừng chuyển động')}</button>
         <a href="#main" class="top">{L('Back to top', 'Lên đầu trang')} ↑</a>
       </div>
     </div>
@@ -129,19 +124,7 @@ const pageAnim = { forwards: swap, backwards: swap };
       const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('off', !e.isIntersecting)));
       document.querySelectorAll('[data-anim]').forEach(el => io.observe(el));
     }
-    const root = document.documentElement, still = () => root.classList.contains('still');
-    const vi = root.lang === 'vi';
-    const syncMotion = () => document.querySelectorAll<HTMLButtonElement>('[data-motion]').forEach(b => {
-      b.setAttribute('aria-pressed', String(still()));
-      b.textContent = still() ? (vi ? 'Bật lại chuyển động' : 'Resume animations') : (vi ? 'Tạm dừng chuyển động' : 'Pause animations');
-    });
-    root.classList.toggle('still', localStorage.getItem('still') === '1');
-    syncMotion();
-    document.querySelectorAll<HTMLButtonElement>('[data-motion]').forEach(b => b.onclick = () => {
-      root.classList.toggle('still');
-      localStorage.setItem('still', still() ? '1' : '0');
-      syncMotion();
-    });
+    localStorage.removeItem('still');   // the old pause toggle is gone; clear any saved state
     const fine = matchMedia('(pointer: fine)').matches;
     const root2 = document.documentElement;
 
@@ -336,9 +319,7 @@ const pageAnim = { forwards: swap, backwards: swap };
   .ch .go{margin-left:auto;width:16px;height:16px;opacity:.5;transition:transform .35s var(--spring),opacity .2s}
   .ch a:hover .go{transform:translate(2px,-2px);opacity:1}
   .foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;padding-block:36px calc(env(safe-area-inset-bottom,0px) + 40px);font-size:14px;color:var(--band-muted)}
-  .foot a,.motion{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
-  .motion{margin-left:auto;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-  .motion:hover{color:var(--band-fg)}
+  .foot a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
   .foot a:hover{color:var(--band-fg)}
   @media (max-width:900px){
     .links,.lang,.talk{display:none}
