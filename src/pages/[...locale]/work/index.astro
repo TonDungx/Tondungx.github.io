@@ -1,7 +1,6 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
-import Icon from '../../../components/Icon.astro';
-import Visual from '../../../components/Visual.astro';
+import { Image } from 'astro:assets';
 import { projects, archive } from '../../../data/projects';
 import { localePaths, langOf, t, href } from '../../../lib/i18n';
 
@@ -19,7 +18,7 @@ const filters = [
 <Layout lang={lang} title={L('Work', 'Dự án')} description={L('Every project with the problem it solved: enterprise systems at FPT IS, client websites and my own apps.', 'Toàn bộ dự án kèm vấn đề mỗi dự án giải quyết: hệ thống doanh nghiệp ở FPT IS, website cho khách và app của riêng tôi.')}>
   <header class="wrap page-head">
     <p class="eyebrow">{L('Work', 'Dự án')}</p>
-    <h1><span class="ln"><span>{L('Seven products. Each one solves a real problem.', 'Bảy sản phẩm. Mỗi cái giải một bài toán thật.')}</span></span></h1>
+    <h1>{L('Seven products. Each one solves a real problem.', 'Bảy sản phẩm. Mỗi cái giải một bài toán thật.')}</h1>
     <p class="lead">{L('Open any project to see the problem, what I did and what changed.', 'Mở từng dự án để xem vấn đề, cách tôi làm và kết quả.')}</p>
   </header>
 
@@ -30,20 +29,26 @@ const filters = [
       ))}
     </div>
 
-    <ul class="grid" data-grid>
-      {projects.map((p, i) => (
-        <li class:list={['item rv', { wide: i === 0 }]} data-g={group(p.slug)}>
-          <a href={href(lang, `/work/${p.slug}/`)}>
-            <div class="vis"><Visual p={p} lang={lang} eager={i < 2} /></div>
-            <div class="txt">
-              <div class="top"><h2>{L(p.name)}</h2><span class="muted">{L(p.kind)} · {L(p.when)}</span></div>
-              <p>{L(p.pitch)}</p>
-              <span class="more">{L('Read the case study', 'Xem chi tiết')}<Icon name="right" /></span>
-            </div>
-          </a>
-        </li>
-      ))}
-    </ul>
+    <ol class="idx" data-grid>
+      {projects.map((p, i) => {
+        const pic = p.cover ?? p.shot ?? p.phone;
+        return (
+          <li data-g={group(p.slug)}>
+            <a href={href(lang, `/work/${p.slug}/`)} data-row={i} data-cursor={L('Open', 'Mở')}>
+              <span class="num n">{String(i + 1).padStart(2, '0')}</span>
+              <span class="nm"><b>{L(p.name)}</b><span class="pt">{L(p.pitch)}</span></span>
+              <span class="k">{L(p.kind)}<br />{L(p.when)}</span>
+              {pic && <span class="th" aria-hidden="true"><Image src={pic} alt="" widths={[360]} sizes="120px" loading="lazy" /></span>}
+            </a>
+          </li>
+        );
+      })}
+    </ol>
+    <div class="peek" data-peek aria-hidden="true">
+      {projects.map(p => { const pic = p.cover ?? p.shot ?? p.phone; return pic
+        ? <Image src={pic} alt="" widths={[720]} sizes="440px" loading="eager" />
+        : <span class="peek-sys">{L('Internal system', 'Hệ thống nội bộ')}</span>; })}
+    </div>
 
     <div class="arch">
       <h2 class="rv">{L('Smaller tools', 'Công cụ nhỏ hơn')}</h2>
@@ -68,6 +73,26 @@ const filters = [
       // morph the grid where the browser supports view transitions
       (document as any).startViewTransition ? (document as any).startViewTransition(apply) : apply();
     }));
+
+    // preview follows the pointer over the list and leans with its speed
+    const list = document.querySelector<HTMLElement>('[data-grid]')!, peek = document.querySelector<HTMLElement>('[data-peek]')!;
+    if (!matchMedia('(pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const pics = [...peek.children] as HTMLElement[];
+    let x = 0, y = 0, px = 0, py = 0, on = false;
+    list.addEventListener('pointermove', e => { x = e.clientX; y = e.clientY; if (!on) { px = x; py = y; } });
+    list.addEventListener('pointerover', e => {
+      const row = (e.target as HTMLElement).closest<HTMLElement>('[data-row]'); if (!row) return;
+      on = true; peek.classList.add('on');
+      pics.forEach((im, i) => im.classList.toggle('show', i === Number(row.dataset.row)));
+    });
+    list.addEventListener('pointerleave', () => { on = false; peek.classList.remove('on'); });
+    const loop = () => {
+      if (!list.isConnected) return;
+      const vx = (x - px) * .14; px += vx; py += (y - py) * .14;
+      peek.style.transform = `translate(${px}px,${py}px) translate(-50%,-50%) rotate(${Math.max(-12, Math.min(12, vx * .5))}deg) scale(${on ? 1 : .6})`;
+      requestAnimationFrame(loop);
+    };
+    loop();
   });
 </script>
 
@@ -78,26 +103,29 @@ const filters = [
   .filters button span{font-size:13px;padding:1px 8px;border-radius:999px;background:var(--bg);color:var(--muted)}
   .filters [aria-pressed=true]{background:var(--ink);color:var(--paper);box-shadow:none}
   .filters [aria-pressed=true] span{background:rgba(255,255,255,.16);color:var(--paper)}
-  .grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-  .item{view-transition-name:auto}
-  .item[hidden]{display:none}
-  .item a{display:flex;flex-direction:column;gap:6px;height:100%;padding:14px;border-radius:28px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);text-decoration:none;transition:box-shadow .4s,transform .5s var(--spring)}
-  .item a:hover{box-shadow:var(--sh-2),inset 0 0 0 1px var(--line);transform:translateY(-4px)}
-  .vis{aspect-ratio:16/11.5;display:flex}
-  .vis > :global(*){flex:1}
-  .vis :global(.frame){height:100%;display:flex;flex-direction:column}
-  .vis :global(.frame-view){flex:1;aspect-ratio:auto}
-  .vis :global(.fan){min-height:0;height:100%}
-  .wide{grid-column:1/-1}
-  .wide .vis{aspect-ratio:21/8}
-  .txt{display:flex;flex-direction:column;gap:8px;padding:16px 10px 10px}
-  .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px 16px;flex-wrap:wrap}
-  .top h2{font-size:clamp(24px,2.4vw,32px)}
-  .top span{font-size:14px}
-  .txt p{color:var(--ink-2);font-size:16px}
-  .more{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-weight:600;font-size:15px}
-  .more :global(.ico){width:18px;height:18px;transition:transform .4s var(--spring)}
-  .item a:hover .more :global(.ico){transform:translateX(4px)}
+  .idx{list-style:none;margin:0;padding:0;border-top:1px solid var(--line-2)}
+  .idx li[hidden]{display:none}
+  .idx li{view-transition-name:auto}
+  .idx a{position:relative;display:grid;grid-template-columns:64px minmax(0,1fr) 220px;align-items:center;gap:12px 28px;padding:clamp(20px,2.6vw,36px) 16px;border-bottom:1px solid var(--line-2);text-decoration:none;color:var(--ink);isolation:isolate;overflow:hidden}
+  .idx a::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--ink);transform:scaleY(0);transform-origin:bottom;transition:transform .55s cubic-bezier(.7,0,.2,1)}
+  .idx a:hover::before,.idx a:focus-visible::before{transform:scaleY(1)}
+  .idx a > *{transition:color .4s,translate .5s var(--ease)}
+  .idx a:hover > *,.idx a:focus-visible > *{color:var(--bg)}
+  .idx a:hover .nm,.idx a:focus-visible .nm{translate:20px 0}
+  .n{font-size:14px;color:var(--dim)}
+  .nm{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .nm b{font:700 clamp(38px,6.6vw,108px)/1.08 var(--f-display);letter-spacing:-.045em}
+  :lang(vi) .nm b{line-height:1.2;letter-spacing:-.02em}
+  .pt{font-size:16px;color:var(--ink-2);max-width:40em;transition:color .4s}
+  .idx a:hover .pt{color:#C9C8CD}
+  .k{font-size:14px;color:var(--muted);text-align:right;line-height:1.6}
+  .idx a:hover .k{color:#A3A2A8}
+  .th{display:none}
+  .peek{position:fixed;left:0;top:0;z-index:30;width:min(32vw,440px);aspect-ratio:16/10;border-radius:16px;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .3s;box-shadow:0 30px 80px -20px rgba(0,0,0,.45);background:var(--band)}
+  .peek.on{opacity:1}
+  .peek > *{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;clip-path:inset(100% 0 0 0);transition:clip-path .55s cubic-bezier(.7,0,.2,1)}
+  .peek > .show{clip-path:inset(0 0 0 0)}
+  .peek-sys{display:grid;place-items:center;color:var(--band-fg);font:600 22px/1.2 var(--f-display)}
   .arch{margin-top:clamp(88px,10vw,140px)}
   .arch h2{font-size:clamp(26px,2.8vw,36px);margin-bottom:20px}
   .rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
@@ -107,6 +135,10 @@ const filters = [
   .stack{font-size:14px;color:var(--muted)}
   .note{font-size:14px;color:var(--muted);text-align:right}
   @media (max-width:1060px){ .rows li{grid-template-columns:200px minmax(0,1fr) 100px} .rows .stack{display:none} }
-  @media (max-width:800px){ .grid{grid-template-columns:minmax(0,1fr)} .wide .vis{aspect-ratio:16/11.5} }
+  @media (max-width:800px){
+    .idx a{grid-template-columns:minmax(0,1fr) 96px;padding-inline:4px} .n,.k{display:none}
+    .th{display:block;align-self:start;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:var(--paper)}
+    .th img{width:100%;height:100%;object-fit:cover;object-position:top}
+  }
   @media (max-width:600px){ .rows li{grid-template-columns:minmax(0,1fr);gap:4px} .note{text-align:left} }
 </style>
